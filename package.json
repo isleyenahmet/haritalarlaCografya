@@ -1,0 +1,22 @@
+{
+  "name": "haritalarla-cografya",
+  "version": "0.1.0",
+  "description": "KPSS ve AGS için ücretsiz, açık kaynak Türkiye dilsiz harita çalışması",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "harita": "node scripts/harita-hazirla.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "mapshaper": "^0.8.23",
+    "vite": "^8.4.4"
+  },
+  "type": "module",
+  "private": true
+}

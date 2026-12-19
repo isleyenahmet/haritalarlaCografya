@@ -1,0 +1,180 @@
+import './style.css';
+import { Harita } from './harita.js';
+import { DEPO_URL, TASLAK_MOD, KATMANLAR, IKONLAR } from './ayarlar.js';
+import daglar from '../data/daglar.json';
+import goller from '../data/goller.json';
+import ovalar from '../data/ovalar.json';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const katmanBilgisi = Object.fromEntries(KATMANLAR.map((k) => [k.id, k]));
+
+// Yayında yalnızca öğretmen onaylı öğeler görünür.
+const tumOgeler = [...goller, ...daglar, ...ovalar].filter((o) => TASLAK_MOD || o.dogrulandi);
+
+const durum = {
+  kategori: 'tumu',
+  acik: new Set(),
+};
+
+const $ = (id) => document.getElementById(id);
+
+function ikon(katman, boyut = 18) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('width', boyut);
+  svg.setAttribute('height', boyut);
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'ikon');
+  const yol = document.createElementNS(SVG_NS, 'path');
+  yol.setAttribute('d', IKONLAR[katman]);
+  svg.append(yol);
+  return svg;
+}
+
+function gorunenOgeler() {
+  return tumOgeler.filter((o) => durum.kategori === 'tumu' || o.katman === durum.kategori);
+}
+
+// ---------- Kategori düğmeleri ve lejant ----------
+
+function kategorileriCiz() {
+  const kap = $('kategoriler');
+  const secenekler = [{ id: 'tumu', ad: 'Tümü' }, ...KATMANLAR];
+  kap.replaceChildren(
+    ...secenekler.map((s) => {
+      const sayi = s.id === 'tumu' ? tumOgeler.length : tumOgeler.filter((o) => o.katman === s.id).length;
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'kategori';
+      d.dataset.id = s.id;
+      d.innerHTML = `${s.ad} <span class="kategori-sayi">(${sayi})</span>`;
+      d.addEventListener('click', () => {
+        durum.kategori = s.id;
+        guncelle();
+      });
+      return d;
+    })
+  );
+}
+
+function lejantiCiz() {
+  $('lejant').replaceChildren(
+    ...KATMANLAR.map((k) => {
+      const s = document.createElement('span');
+      s.className = 'lejant-oge';
+      s.style.setProperty('--renk', k.renk);
+      s.append(ikon(k.id), k.tekil);
+      return s;
+    })
+  );
+}
+
+// ---------- Simgeler ----------
+
+const pinler = new Map(); // id → { oge, yer, dugme, etiket, xy }
+
+function pinleriKur(harita) {
+  for (const o of tumOgeler) {
+    const k = katmanBilgisi[o.katman];
+    const yer = document.createElement('div');
+    yer.className = 'pin-yeri';
+
+    const dugme = document.createElement('button');
+    dugme.type = 'button';
+    dugme.className = 'pin' + (o.dogrulandi ? '' : ' taslak');
+    dugme.style.setProperty('--renk', k.renk);
+    dugme.append(ikon(o.katman));
+    dugme.addEventListener('click', () => {
+      if (durum.acik.has(o.id)) durum.acik.delete(o.id);
+      else durum.acik.add(o.id);
+      guncelle();
+    });
+
+    const etiket = document.createElement('div');
+    etiket.className = 'etiket';
+    etiket.textContent = o.ad;
+    etiket.hidden = true;
+
+    yer.append(dugme, etiket);
+    harita.pinKatmani.append(yer);
+    pinler.set(o.id, { oge: o, yer, dugme, etiket, xy: harita.konum(o.konum) });
+  }
+}
+
+function konumlariGuncelle(harita) {
+  for (const p of pinler.values()) {
+    const { sol, ust, gorunur } = harita.ekranKonumu(p.xy);
+    p.yer.style.left = `${sol}%`;
+    p.yer.style.top = `${ust}%`;
+    p.yer.classList.toggle('disarida', !gorunur);
+    // Kenara yakın etiketler içeri doğru açılsın
+    p.etiket.classList.toggle('alta', ust < 14);
+    p.etiket.classList.toggle('saga-yasla', sol > 86);
+    p.etiket.classList.toggle('sola-yasla', sol < 10);
+  }
+}
+
+// ---------- Genel güncelleme ----------
+
+function guncelle() {
+  const gorunen = new Set(gorunenOgeler().map((o) => o.id));
+
+  for (const d of document.querySelectorAll('.kategori')) {
+    d.setAttribute('aria-pressed', String(d.dataset.id === durum.kategori));
+  }
+
+  for (const [id, p] of pinler) {
+    const acik = durum.acik.has(id);
+    const k = katmanBilgisi[p.oge.katman];
+    p.yer.hidden = !gorunen.has(id);
+    p.etiket.hidden = !acik;
+    p.yer.classList.toggle('acik', acik);
+    p.dugme.setAttribute('aria-expanded', String(acik));
+    p.dugme.setAttribute(
+      'aria-label',
+      `${k.tekil} simgesi: ${acik ? p.oge.ad + ' (gizlemek için tıkla)' : 'adını göstermek için tıkla'}`
+    );
+  }
+
+  const acikSayisi = [...gorunen].filter((id) => durum.acik.has(id)).length;
+  $('sayac').innerHTML = `Açılan: <b>${acikSayisi}</b> / ${gorunen.size}`;
+}
+
+// ---------- Başlangıç ----------
+
+async function basla() {
+  $('depo-link').href = DEPO_URL;
+  $('taslak-uyari').hidden = !TASLAK_MOD;
+  kategorileriCiz();
+  lejantiCiz();
+
+  const yanit = await fetch(`${import.meta.env.BASE_URL}geo/turkiye.topo.json`);
+  const topo = await yanit.json();
+  const harita = new Harita($('harita'), topo);
+
+  pinleriKur(harita);
+  harita.degisince(() => konumlariGuncelle(harita));
+  konumlariGuncelle(harita);
+  guncelle();
+
+  $('hepsini-goster').addEventListener('click', () => {
+    for (const o of gorunenOgeler()) durum.acik.add(o.id);
+    guncelle();
+  });
+  $('hepsini-gizle').addEventListener('click', () => {
+    for (const o of gorunenOgeler()) durum.acik.delete(o.id);
+    guncelle();
+  });
+  $('yakinlas').addEventListener('click', () => harita.yakinlastir(1.6));
+  $('uzaklas').addEventListener('click', () => harita.yakinlastir(1 / 1.6));
+  $('sifirla').addEventListener('click', () => harita.sifirla());
+
+  if (tumOgeler.length === 0) {
+    $('sayac').textContent = 'Henüz onaylanmış öğe yok.';
+  }
+}
+
+basla().catch((hata) => {
+  console.error(hata);
+  $('harita').innerHTML = '<p class="yukleniyor">Harita yüklenemedi. Sayfayı yenilemeyi dene.</p>';
+});

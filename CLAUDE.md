@@ -1,0 +1,110 @@
+# Haritalarla Coğrafya
+
+KPSS ve AGS'ye hazırlanan adayların Türkiye coğrafyasını dilsiz harita üzerinde çalışabildiği, ücretsiz ve açık kaynak bir web uygulaması. Amaç, kâğıda harita çıktısı alıp üzerine yazarak çalışmanın yerini almak.
+
+## Değişmez kararlar
+
+- Yalnızca web. Ayrı bir mobil uygulama yok. Masaüstü öncelikli; telefon tarayıcısında bozulmaması yeterli.
+- Statik site: sunucu yok, veritabanı yok, login yok. Kullanıcı siteyi açar ve çalışır.
+- Kapsam yalnızca Türkiye coğrafyası. Tek bir veri seti hem KPSS hem AGS için kullanılır.
+- Açık kaynak: kod MIT, içerik (data/ klasörü) CC BY-SA 4.0.
+- Arayüz dili Türkçe.
+- Önce küçük bir MVP yayınlanır, düzen ve yeni özellikler yolda eklenir.
+
+## MVP kapsamı
+
+Var:
+- Klasik atlas görünümlü Türkiye dilsiz haritası (il sınırları ince çizgiyle).
+- Üç katman: dağlar, göller, ovalar. Her öğe haritada bir simge.
+- Simgeye tıklayınca adı görünür, tekrar tıklayınca gizlenir.
+- Kategori filtresi: Tümü / Göller / Dağlar / Ovalar (sayılarıyla).
+- "Tüm isimleri göster" ve "Hepsini gizle" düğmeleri, "Açılan: x / y" sayacı.
+- Sayfanın altında veri kaynakları ve lisans atıfları.
+
+MVP'de YOK (sonraya bırakıldı): puan sistemi, "haritada bul" modu, mesafeye göre puan, yanlışlarım listesi, login, sıralama tablosu, akarsular ve diğer katmanlar.
+
+## Teknik tercih
+
+- Vite + düz JavaScript. Çerçeve (React vb.) yok; bağımlılıkları az tut.
+- Harita tarayıcıda SVG olarak çizilir: `d3-geo` + `topojson-client`.
+- Projeksiyon: `d3.geoConicConformal().parallels([37, 41]).rotate([-35.2, 0])`, Türkiye'ye `fitExtent` ile oturtulur.
+- Harici harita karo (tile) servisi kullanılmaz.
+- Simgeler gerçek `<button>` öğeleridir, `aria-label` taşır, klavyeyle kullanılabilir.
+- Yayın: GitHub Pages (GitHub Actions ile otomatik).
+
+## Harita verisi (geometri)
+
+- Ülke sınırları, 81 il sınırı ve göller: Natural Earth 1:10m (kamu malı, atıf zorunlu değil ama dipnotta belirtiliyor).
+- `scripts/harita-hazirla.mjs` ham dosyaları (`ham-veri/`, git'e girmez) mapshaper ile %35 sadeleştirip tek dosyaya yazar: `public/geo/turkiye.topo.json`. Katmanlar: `ulkeler`, `iller`, `turkiye` (illerin birleşimi), `goller`.
+- Natural Earth'te küçük göllerin (İznik, Sapanca, Manyas vb.) alanı yok; bunlar yalnızca simgeyle gösterilir.
+- Yayınevi ve ders kitabı haritaları taranmaz, üzerinden çizilmez (telifli).
+
+## İçerik verisi
+
+Her katman ayrı bir dosya: `data/daglar.json`, `data/goller.json`, `data/ovalar.json`. Her dosya bir dizi öğe içerir:
+
+```json
+{
+  "id": "tuz-golu",
+  "ad": "Tuz Gölü",
+  "katman": "gol",
+  "olusum": "tektonik",
+  "konum": [33.35, 38.75],
+  "bolge": "İç Anadolu",
+  "kaynak": "MEB Coğrafya ders kitabı; konum: Wikidata",
+  "dogrulandi": false
+}
+```
+
+Kurallar:
+- `id`: Türkçe karaktersiz, küçük harf, tireli; benzersiz.
+- `katman`: `dag` | `gol` | `ova`.
+- `konum`: `[boylam, enlem]`, WGS84 ondalık derece. Ova ve plato gibi alanlarda yaklaşık merkez.
+- `olusum` isteğe bağlı (göl için: tektonik, karstik, volkanik, set, kıyı set... dağ için: kıvrım, kırılma, volkanik).
+- `kaynak` zorunlu.
+- `dogrulandi`: Coğrafya öğretmeni kontrol edince `true` yapılır. Yayındaki sitede yalnızca `true` olanlar görünür; geliştirme modunda hepsi görünür ve doğrulanmamışlar işaretlenir.
+- Koordinatlar Wikidata'dan (CC0) alınabilir, ama her öğe gözle kontrol edilir.
+- Hangi yerlerin listeye gireceği MEB lise coğrafya kitapları ve ÖSYM çıkmış sorularına göre belirlenir. Bu kaynaklardan metin, soru veya harita kopyalanmaz; yalnızca "hangi yer önemli" bilgisi alınır.
+- Veri dosyaları kod bilmeyen birinin (öğretmen) düzenleyebileceği kadar sade kalmalı.
+
+## Kod yapısı
+
+- `src/ayarlar.js`: depo adresi (`DEPO_URL`), katman adları/renkleri/ikonları, taslak mod.
+- `src/harita.js`: `Harita` sınıfı. SVG'yi çizer; tekerlek ile yakınlaştırma (1x–6x), sürükleyerek kaydırma, +/−/sıfırla. Yakınlaştırma SVG `viewBox` değiştirerek yapılır; çizgiler `vector-effect: non-scaling-stroke`.
+- `src/main.js`: veriyi yükler, simgeleri (HTML `<button>`) haritanın üstüne yüzde konumla yerleştirir, filtre/sayaç/göster-gizle.
+- `src/style.css`: Klasik Atlas görünümü (CSS değişkenleri).
+- Taslak mod: `npm run dev`'de veya `VITE_TASLAK=1` ile derlenince doğrulanmamış öğeler kesik kenarlı simgeyle görünür. Normal derlemede yalnızca `dogrulandi: true` olanlar yayına çıkar.
+- `.github/workflows/deploy.yml`: `main` dalına gönderimde GitHub Pages'e yayın.
+
+## Durum (2026-12-19)
+
+- MVP iskeleti hazır ve çalışıyor.
+- `data/` altındaki 89 öğe (35 göl, 25 dağ, 29 ova) Claude'un hazırladığı TASLAK; hepsi `dogrulandi: false`. Konumlar yaklaşık; öğretmen kontrolü bekleniyor. Bu yüzden normal derlemede harita şu an boş çıkar.
+- Sırada: öğretmen doğrulaması, `DEPO_URL`'nin gerçek depo adresiyle değiştirilmesi, GitHub'a gönderip Pages'i açmak.
+
+## Tasarım: "Klasik Atlas"
+
+Referans tasarım (claude.ai tuvali, tasarım 1): https://claude.ai/artifact/QrGQqKAeAvmnuGcrULoSVC
+
+- Yazı tipleri: başlıklar Literata (serif), metin Source Sans 3 (Google Fonts).
+- Renkler:
+  - Sayfa zemini `#F3EFE4`, ana metin `#2B2418`, ikincil metin `#5E5443`
+  - Deniz `#BFD9E6`, Türkiye karası `#EBD9AE`, Türkiye sınırı `#7A6545`
+  - Komşu ülkeler dolgu `#E9E4D6`, sınır `#B3AC9A`
+  - Vurgu / ana düğme `#1F5C7A`
+  - Katman renkleri: göl `#1F5C7A`, dağ `#8A3B12`, ova `#4D6B1F`
+- Harita çerçevesi: 2px koyu kenar, hafif "kâğıt" gölgesi (`6px 6px 0 #D8CFB8`).
+- Simge: 34px beyaz (`#FFFDF7`) daire, katman renginde 2px kenar, içinde çizgi ikon (göl: iki dalga, dağ: tepe, ova: yatay çizgiler).
+- İsim etiketi: koyu kutu (`#2B2418`), açık metin, simgenin üstünde; haritanın kenarlarına yakın simgelerde etiket içeri doğru kayar.
+- Kategori düğmeleri yuvarlak "hap" biçiminde, seçili olan koyu dolgulu. Dokunma hedefleri en az 44px.
+
+## Yol haritası
+
+1. Kapsamı sabitle: MVP katmanları için yer seçme kriteri (AGS resmî konu dağılımı, KPSS çıkmış sorular, MEB kitapları).
+2. Veri formatını kesinleştir (yukarıdaki şema).
+3. Paralel iki kol:
+   - İçerik: öğretmenle yer listeleri, Wikidata koordinatları, doğrulama.
+   - Kod: site iskeleti, Klasik Atlas tasarımı, il sınırları, JSON'dan simgeler.
+4. Birleştir; 5–10 adayla dene, geri bildirim topla.
+5. GitHub Pages'te yayınla; README, CONTRIBUTING, LICENSE dosyaları.
+6. Sonrası: yeni katmanlar, "haritada bul" modu ve mesafeye göre puan, yanlışlarım listesi (hepsi tarayıcıda, login olmadan).
