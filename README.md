@@ -35,12 +35,14 @@ KPSS ve AGS'ye hazırlanan pek çok kişi coğrafyayı hâlâ kâğıda dilsiz h
 | Göller | dalga | Van Gölü, Tuz Gölü, Salda Gölü, Bafa Gölü… |
 | Dağlar | tepe | Ağrı Dağı, Erciyes Dağı, Kaçkar Dağı, Uludağ… |
 | Ovalar | yatay çizgiler | Çukurova, Konya Ovası, Bafra Ovası, Harran Ovası… |
+| Madenler | kristal | Divriği (demir), Murgul (bakır), Kırka (bor), Seydişehir (boksit)… |
+| Enerji | şimşek | Zonguldak (taş kömürü), Afşin-Elbistan (linyit), Atatürk Barajı, Kızıldere (jeotermal)… |
 
 Bilgiler bir coğrafya öğretmeninin kontrolünden geçiyor. Onaylanan yerler siteye ekleniyor, liste zamanla büyüyecek.
 
 ## Sırada ne var?
 
-- Yeni katmanlar: platolar, akarsular, kıyı şekilleri, madenler, enerji santralleri
+- Yeni katmanlar: platolar, geçitler, kıyı şekilleri, akarsular
 - "Haritada bul" modu: adı verilen yeri haritada işaretle
 - Yanlış yaptığın yerleri ayrıca tekrar etme
 
@@ -65,7 +67,7 @@ npm run build     # dist/ klasörüne yalnızca onaylı öğelerle derler
 ```
 
 ```
-data/          Katman verileri (göller, dağlar, ovalar)
+data/          Katman verileri (göller, dağlar, ovalar, madenler, enerji)
 public/geo/    Haritanın çizgileri (Türkiye, iller, komşu ülkeler, göller)
 scripts/       Harita dosyasını ham Natural Earth verisinden üreten betik
 src/           Sitenin kodu (ayarlar, harita, simgeler, stil)

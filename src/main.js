@@ -1,15 +1,21 @@
 import './style.css';
 import { Harita } from './harita.js';
 import { DEPO_URL, TASLAK_MOD, KATMANLAR, IKONLAR } from './ayarlar.js';
-import daglar from '../data/daglar.json';
-import goller from '../data/goller.json';
-import ovalar from '../data/ovalar.json';
+
+// data/ klasöründeki bütün .json dosyaları otomatik yüklenir.
+const veriDosyalari = import.meta.glob('../data/*.json', { eager: true, import: 'default' });
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const katmanBilgisi = Object.fromEntries(KATMANLAR.map((k) => [k.id, k]));
 
 // Yayında yalnızca öğretmen onaylı öğeler görünür.
-const tumOgeler = [...goller, ...daglar, ...ovalar].filter((o) => TASLAK_MOD || o.dogrulandi);
+// Sıralama ayarlar.js'teki katman sırasını izler.
+const katmanSirasi = KATMANLAR.map((k) => k.id);
+const tumOgeler = Object.values(veriDosyalari)
+  .flat()
+  .filter((o) => katmanBilgisi[o.katman])
+  .filter((o) => TASLAK_MOD || o.dogrulandi)
+  .sort((a, b) => katmanSirasi.indexOf(a.katman) - katmanSirasi.indexOf(b.katman));
 
 const durum = {
   kategori: 'tumu',

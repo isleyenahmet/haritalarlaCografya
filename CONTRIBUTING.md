@@ -15,6 +15,8 @@ Veriler `data/` klasöründe, her katman için ayrı bir dosyada durur:
 - `data/goller.json`
 - `data/daglar.json`
 - `data/ovalar.json`
+- `data/madenler.json`
+- `data/enerji.json`
 
 Her satır bir yerdir:
 
@@ -26,8 +28,9 @@ Her satır bir yerdir:
 |---|---|
 | `id` | Türkçe karaktersiz, küçük harf, tireli kısa ad. Her öğede farklı olmalı. |
 | `ad` | Haritada görünecek ad. |
-| `katman` | `gol`, `dag` veya `ova`. |
+| `katman` | `gol`, `dag`, `ova`, `maden` veya `enerji`. |
 | `olusum` | İsteğe bağlı. Göl için: tektonik, karstik, volkanik set, heyelan set, alüvyal set, kıyı set… Dağ için: kıvrım, kırılma, volkanik. |
+| `tur` | Maden ve enerji katmanlarında: maden ya da kaynak türü (demir, bor, linyit, hidroelektrik, jeotermal…). |
 | `konum` | `[boylam, enlem]` sırasıyla, ondalık derece. Dikkat: önce **boylam** (doğu), sonra **enlem** (kuzey). Alanlarda (ova vb.) yaklaşık merkez. |
 | `bolge` | Coğrafi bölge adı. |
 | `kaynak` | Bilginin nereden alındığı. Zorunlu. |

@@ -41,7 +41,7 @@ MVP'de YOK (sonraya bırakıldı): puan sistemi, "haritada bul" modu, mesafeye g
 
 ## İçerik verisi
 
-Her katman ayrı bir dosya: `data/daglar.json`, `data/goller.json`, `data/ovalar.json`. Her dosya bir dizi öğe içerir:
+Her katman ayrı bir dosya: `data/daglar.json`, `data/goller.json`, `data/ovalar.json`, `data/madenler.json`, `data/enerji.json`. `data/` altındaki her `.json` dosyası `import.meta.glob` ile otomatik yüklenir; yeni katman = yeni JSON dosyası + `src/ayarlar.js`'te `KATMANLAR` ve `IKONLAR`'a birer satır. Her dosya bir dizi öğe içerir:
 
 ```json
 {
@@ -58,7 +58,8 @@ Her katman ayrı bir dosya: `data/daglar.json`, `data/goller.json`, `data/ovalar
 
 Kurallar:
 - `id`: Türkçe karaktersiz, küçük harf, tireli; benzersiz.
-- `katman`: `dag` | `gol` | `ova`.
+- `katman`: `dag` | `gol` | `ova` | `maden` | `enerji`.
+- `tur` isteğe bağlı (maden ve enerji katmanlarında maden/kaynak türü: demir, bor, linyit, hidroelektrik, jeotermal…). Maden ve enerji öğelerinin `ad` alanı türü parantez içinde taşır: "Divriği (demir)".
 - `konum`: `[boylam, enlem]`, WGS84 ondalık derece. Ova ve plato gibi alanlarda yaklaşık merkez.
 - `olusum` isteğe bağlı (göl için: tektonik, karstik, volkanik, set, kıyı set... dağ için: kıvrım, kırılma, volkanik).
 - `kaynak` zorunlu.
@@ -79,9 +80,11 @@ Kurallar:
 ## Durum (2026-12-19)
 
 - MVP iskeleti hazır ve çalışıyor.
-- `data/` altındaki 89 öğe (35 göl, 25 dağ, 29 ova) Claude'un hazırladığı TASLAK; hepsi `dogrulandi: false`. Konumlar yaklaşık; öğretmen kontrolü bekleniyor. Bu yüzden normal derlemede harita şu an boş çıkar.
+- `data/` altındaki 134 öğe (35 göl, 25 dağ, 29 ova, 20 maden, 25 enerji) Claude'un hazırladığı TASLAK; hepsi `dogrulandi: false`. Konumlar yaklaşık; öğretmen kontrolü bekleniyor.
+- Site yayında, taslak modda (`deploy.yml`'de `VITE_TASLAK: '1'` açık). Öğretmen onayı tamamlanınca bu satır tekrar yoruma alınmalı.
+- Logo: `public/logo.svg` / `public/favicon.svg` (şeffaf), `docs/logo-512.png`; paylaşım görseli `public/sosyal-onizleme.png`.
 - Depo: https://github.com/isleyenahmet/haritalarlaCografya (`DEPO_URL` ayarlandı). Site adresi: https://isleyenahmet.github.io/haritalarlaCografya/
-- Sırada: öğretmen doğrulaması; GitHub'a gönderip Pages'i açmak (Settings > Pages > Source = GitHub Actions).
+- Sırada: öğretmen doğrulaması; platolar, geçitler ve kıyı şekilleri katmanları; "Haritada bul" modu; il bazlı boyama (tarım, hayvancılık).
 
 ## Tasarım: "Klasik Atlas"
 
@@ -93,9 +96,9 @@ Referans tasarım (claude.ai tuvali, tasarım 1): https://claude.ai/artifact/QrG
   - Deniz `#BFD9E6`, Türkiye karası `#EBD9AE`, Türkiye sınırı `#7A6545`
   - Komşu ülkeler dolgu `#E9E4D6`, sınır `#B3AC9A`
   - Vurgu / ana düğme `#1F5C7A`
-  - Katman renkleri: göl `#1F5C7A`, dağ `#8A3B12`, ova `#4D6B1F`
+  - Katman renkleri: göl `#1F5C7A`, dağ `#8A3B12`, ova `#4D6B1F`, maden `#5B4A8B`, enerji `#9A6A00`
 - Harita çerçevesi: 2px koyu kenar, hafif "kâğıt" gölgesi (`6px 6px 0 #D8CFB8`).
-- Simge: 34px beyaz (`#FFFDF7`) daire, katman renginde 2px kenar, içinde çizgi ikon (göl: iki dalga, dağ: tepe, ova: yatay çizgiler).
+- Simge: 32px beyaz (`#FFFDF7`) daire, katman renginde 2px kenar, içinde çizgi ikon (göl: iki dalga, dağ: tepe, ova: yatay çizgiler, maden: kristal, enerji: şimşek).
 - İsim etiketi: koyu kutu (`#2B2418`), açık metin, simgenin üstünde; haritanın kenarlarına yakın simgelerde etiket içeri doğru kayar.
 - Kategori düğmeleri yuvarlak "hap" biçiminde, seçili olan koyu dolgulu. Dokunma hedefleri en az 44px.
 
