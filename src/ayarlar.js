@@ -26,3 +26,17 @@ export const IKONLAR = {
   maden: 'M7 4h10l4 5-9 11L3 9zM3 9h18M9.5 4 8 9l4 11 4-11-1.5-5',
   enerji: 'M13 2 4 14h7l-1 8 9-12h-7z',
 };
+
+// "Haritada bul" modu
+export const BUL_SORU_SAYISI = 10;
+
+// Tıklama doğru yere bu kadar km yakınsa tam puan (100) alınır.
+// Büyük göller, uzun dağ sıraları gibi geniş yerlerde veri dosyasına
+// "tolerans_km" yazılarak bu değer o öğe için büyütülebilir.
+export const BUL_TOLERANS_KM = {
+  gol: 20,
+  dag: 20,
+  ova: 30,
+  maden: 15,
+  enerji: 15,
+};

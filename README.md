@@ -23,10 +23,11 @@ KPSS ve AGS'ye hazırlanan pek çok kişi coğrafyayı hâlâ kâğıda dilsiz h
 
 ## Nasıl kullanılır?
 
-1. Haritada bir simgeye tıkla, o yerin adı görünsün. Önce tahmin et, sonra aç.
-2. Tekrar tıklarsan ad gizlenir. Böylece aynı haritada tekrar tekrar çalışabilirsin.
-3. Üstteki düğmelerle sadece gölleri, dağları ya da ovaları göster.
-4. Fare tekerleğiyle yakınlaş, sürükleyerek haritada gez.
+**Çalış modu:** Haritada bir simgeye tıkla, o yerin adı görünsün. Önce tahmin et, sonra aç. Tekrar tıklarsan ad gizlenir.
+
+**Haritada bul modu:** "Tuz Gölü nerede?" gibi bir soru gelir, haritada yerini tıklarsın. Doğru yer ve kaç km uzakta olduğun gösterilir; ne kadar yakınsan o kadar puan. 10 soruluk turun sonunda puanın, rekorun ve tekrar çalışman gereken yerler listelenir.
+
+Her iki modda da üstteki düğmelerle tek bir katman (sadece göller, sadece madenler…) seçebilir, fare tekerleğiyle yakınlaşıp sürükleyerek haritada gezebilirsin.
 
 ## Haritada neler var?
 
@@ -43,10 +44,10 @@ Bilgiler bir coğrafya öğretmeninin kontrolünden geçiyor. Onaylanan yerler s
 ## Sırada ne var?
 
 - Yeni katmanlar: platolar, geçitler, kıyı şekilleri, akarsular
-- "Haritada bul" modu: adı verilen yeri haritada işaretle
 - Yanlış yaptığın yerleri ayrıca tekrar etme
+- İl bazlı konular: tarım ürünleri, hayvancılık, nüfus
 
-Hepsi yine üyeliksiz çalışacak; ilerlemen sadece kendi tarayıcında saklanacak.
+Hepsi yine üyeliksiz çalışacak; rekorların ve ilerlemen sadece kendi tarayıcında saklanır.
 
 ## Katkı ver
 

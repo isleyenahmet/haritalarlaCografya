@@ -72,12 +72,21 @@ export class Harita {
       ekle(f, { class: 'gol-alani', ...ince });
     }
     ekle(turkiye, { class: 'kiyi', ...ince });
+
+    // "Haritada bul" modunun çizgileri buraya çizilir (harita koordinatında)
+    this.cizimKatmani = svgOge('g', { class: 'cizim-katmani' });
+    svg.append(this.cizimKatmani);
     this.svg = svg;
 
+    // Çalışma modunun simgeleri
     this.pinKatmani = document.createElement('div');
     this.pinKatmani.className = 'pin-katmani';
 
-    kap.replaceChildren(svg, this.pinKatmani);
+    // "Haritada bul" modunun işaretleri (tıklanan nokta, doğru yer)
+    this.ustKatman = document.createElement('div');
+    this.ustKatman.className = 'pin-katmani';
+
+    kap.replaceChildren(svg, this.pinKatmani, this.ustKatman);
     kap.style.aspectRatio = `${this.W} / ${this.H}`;
 
     this.#etkilesimKur();
@@ -98,8 +107,23 @@ export class Harita {
     return { sol, ust, gorunur };
   }
 
+  /** Harita koordinatı [x, y] → [boylam, enlem] */
+  tersKonum(xy) {
+    return this.proj.invert(xy);
+  }
+
   degisince(fn) {
     this.dinleyiciler.push(fn);
+  }
+
+  /** Haritaya (sürükleme olmadan) tıklanınca fn([boylam, enlem], [x, y]) çağrılır. */
+  tiklaninca(fn) {
+    this.kap.addEventListener('click', (e) => {
+      const r = this.kap.getBoundingClientRect();
+      const x = this.vx + ((e.clientX - r.left) / r.width) * (this.W / this.k);
+      const y = this.vy + ((e.clientY - r.top) / r.height) * (this.H / this.k);
+      fn(this.tersKonum([x, y]), [x, y]);
+    });
   }
 
   yakinlastir(carpan, fx = 0.5, fy = 0.5) {

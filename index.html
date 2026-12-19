@@ -33,12 +33,29 @@
       Taslak mod: doğrulanmamış öğeler de gösteriliyor (kesik kenarlı simgeler). Yayındaki sitede yalnızca öğretmen onaylı öğeler görünür.
     </div>
 
+    <div class="modlar" role="group" aria-label="Çalışma şekli">
+      <button type="button" class="mod" data-mod="calis" aria-pressed="true">Çalış</button>
+      <button type="button" class="mod" data-mod="bul" aria-pressed="false">Haritada bul</button>
+    </div>
+
     <div class="arac-cubugu">
       <div class="kategoriler" role="group" aria-label="Katman seç" id="kategoriler"></div>
-      <div class="eylemler">
+      <div class="eylemler" id="eylemler">
         <span class="sayac" id="sayac" aria-live="polite"></span>
         <button type="button" class="dugme dugme-dolu" id="hepsini-goster">Tüm isimleri göster</button>
         <button type="button" class="dugme dugme-cizgi" id="hepsini-gizle">Hepsini gizle</button>
+      </div>
+    </div>
+
+    <div class="bul-cubugu" id="bul-cubugu" hidden>
+      <div class="bul-soru">
+        <span class="bul-soru-no" id="bul-soru-no"></span>
+        <span class="bul-soru-metin"><span id="bul-soru"></span> <span class="bul-soru-turu" id="bul-soru-turu"></span></span>
+      </div>
+      <p class="bul-sonuc" id="bul-sonuc" aria-live="polite"></p>
+      <div class="bul-sag">
+        <span class="bul-puan" id="bul-puan"></span>
+        <button type="button" class="dugme dugme-dolu" id="bul-sonraki" hidden>Sonraki soru</button>
       </div>
     </div>
 
@@ -46,6 +63,7 @@
       <div class="harita" id="harita">
         <p class="yukleniyor">Harita yükleniyor…</p>
       </div>
+      <div class="tur-sonu" id="tur-sonu" hidden></div>
       <div class="yakinlastirma" role="group" aria-label="Yakınlaştırma">
         <button type="button" class="yk-dugme" id="yakinlas" aria-label="Yakınlaştır">+</button>
         <button type="button" class="yk-dugme" id="uzaklas" aria-label="Uzaklaştır">−</button>
@@ -56,7 +74,7 @@
     </div>
 
     <div class="alt-bilgi">
-      <p>Bir simgeye tıkla, adını gör. Tekrar tıklarsan gizlenir. Fare tekerleğiyle yakınlaş, sürükleyerek gez.</p>
+      <p id="ipucu">Bir simgeye tıkla, adını gör. Tekrar tıklarsan gizlenir. Fare tekerleğiyle yakınlaş, sürükleyerek gez.</p>
       <div class="lejant" id="lejant"></div>
     </div>
 

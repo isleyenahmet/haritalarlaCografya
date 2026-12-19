@@ -21,7 +21,8 @@ Var:
 - "Tüm isimleri göster" ve "Hepsini gizle" düğmeleri, "Açılan: x / y" sayacı.
 - Sayfanın altında veri kaynakları ve lisans atıfları.
 
-MVP'de YOK (sonraya bırakıldı): puan sistemi, "haritada bul" modu, mesafeye göre puan, yanlışlarım listesi, login, sıralama tablosu, akarsular ve diğer katmanlar.
+MVP sonrası eklenenler: maden ve enerji katmanları, "Haritada bul" modu (mesafeye göre puan, tarayıcıda rekor).
+Hâlâ YOK: yanlışlarım listesi, login, sıralama tablosu, akarsular ve alan katmanları.
 
 ## Teknik tercih
 
@@ -59,6 +60,7 @@ Her katman ayrı bir dosya: `data/daglar.json`, `data/goller.json`, `data/ovalar
 Kurallar:
 - `id`: Türkçe karaktersiz, küçük harf, tireli; benzersiz.
 - `katman`: `dag` | `gol` | `ova` | `maden` | `enerji`.
+- `tolerans_km` isteğe bağlı: "Haritada bul" modunda tam puan yarıçapı (büyük göller, dağ sıraları, geniş ovalar için).
 - `tur` isteğe bağlı (maden ve enerji katmanlarında maden/kaynak türü: demir, bor, linyit, hidroelektrik, jeotermal…). Maden ve enerji öğelerinin `ad` alanı türü parantez içinde taşır: "Divriği (demir)".
 - `konum`: `[boylam, enlem]`, WGS84 ondalık derece. Ova ve plato gibi alanlarda yaklaşık merkez.
 - `olusum` isteğe bağlı (göl için: tektonik, karstik, volkanik, set, kıyı set... dağ için: kıvrım, kırılma, volkanik).
@@ -72,7 +74,8 @@ Kurallar:
 
 - `src/ayarlar.js`: depo adresi (`DEPO_URL`), katman adları/renkleri/ikonları, taslak mod.
 - `src/harita.js`: `Harita` sınıfı. SVG'yi çizer; tekerlek ile yakınlaştırma (1x–6x), sürükleyerek kaydırma, +/−/sıfırla. Yakınlaştırma SVG `viewBox` değiştirerek yapılır; çizgiler `vector-effect: non-scaling-stroke`.
-- `src/main.js`: veriyi yükler, simgeleri (HTML `<button>`) haritanın üstüne yüzde konumla yerleştirir, filtre/sayaç/göster-gizle.
+- `src/main.js`: veriyi yükler, simgeleri (HTML `<button>`) haritanın üstüne yüzde konumla yerleştirir, filtre/sayaç/göster-gizle, mod geçişi (Çalış / Haritada bul).
+- `src/bul.js`: "Haritada bul" modu. 10 soruluk tur (`BUL_SORU_SAYISI`), tıklanan noktayı `proj.invert` ile enlem-boylama çevirir, haversine ile km hesaplar. Puan: mesafe ≤ tolerans → 100, değilse `100·e^(-(km−tolerans)/100)`. Tolerans öğedeki `tolerans_km` ya da `BUL_TOLERANS_KM[katman]`. Doğru yeri ve kesikli çizgiyi gösterir; tur sonunda özet ve kategori başına rekor (`localStorage`, `haritalarla-cografya:rekor:<kategori>`).
 - `src/style.css`: Klasik Atlas görünümü (CSS değişkenleri).
 - Taslak mod: `npm run dev`'de veya `VITE_TASLAK=1` ile derlenince doğrulanmamış öğeler kesik kenarlı simgeyle görünür. Normal derlemede yalnızca `dogrulandi: true` olanlar yayına çıkar.
 - `.github/workflows/deploy.yml`: `main` dalına gönderimde GitHub Pages'e yayın.
@@ -84,7 +87,8 @@ Kurallar:
 - Site yayında, taslak modda (`deploy.yml`'de `VITE_TASLAK: '1'` açık). Öğretmen onayı tamamlanınca bu satır tekrar yoruma alınmalı.
 - Logo: `public/logo.svg` / `public/favicon.svg` (şeffaf), `docs/logo-512.png`; paylaşım görseli `public/sosyal-onizleme.png`.
 - Depo: https://github.com/isleyenahmet/haritalarlaCografya (`DEPO_URL` ayarlandı). Site adresi: https://isleyenahmet.github.io/haritalarlaCografya/
-- Sırada: öğretmen doğrulaması; platolar, geçitler ve kıyı şekilleri katmanları; "Haritada bul" modu; il bazlı boyama (tarım, hayvancılık).
+- "Haritada bul" modu eklendi (2026-12-19).
+- Sırada: öğretmen doğrulaması; platolar, geçitler ve kıyı şekilleri katmanları; yanlışlarım listesi; il bazlı boyama (tarım, hayvancılık).
 
 ## Tasarım: "Klasik Atlas"
 

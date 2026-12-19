@@ -30,6 +30,7 @@ Her satır bir yerdir:
 | `ad` | Haritada görünecek ad. |
 | `katman` | `gol`, `dag`, `ova`, `maden` veya `enerji`. |
 | `olusum` | İsteğe bağlı. Göl için: tektonik, karstik, volkanik set, heyelan set, alüvyal set, kıyı set… Dağ için: kıvrım, kırılma, volkanik. |
+| `tolerans_km` | İsteğe bağlı. "Haritada bul" modunda, tıklama doğru yere bu kadar km yakınsa tam puan verilir. Van Gölü veya uzun dağ sıraları gibi geniş yerler için büyütülür. Yazılmazsa katmanın varsayılanı (`src/ayarlar.js`) kullanılır. |
 | `tur` | Maden ve enerji katmanlarında: maden ya da kaynak türü (demir, bor, linyit, hidroelektrik, jeotermal…). |
 | `konum` | `[boylam, enlem]` sırasıyla, ondalık derece. Dikkat: önce **boylam** (doğu), sonra **enlem** (kuzey). Alanlarda (ova vb.) yaklaşık merkez. |
 | `bolge` | Coğrafi bölge adı. |

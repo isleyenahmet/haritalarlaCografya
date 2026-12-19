@@ -1,0 +1,264 @@
+// "Haritada bul" modu: adı verilen yeri kullanıcı haritada işaretler,
+// mesafeye göre puan alır. Tur sonunda özet ve tarayıcıda saklanan rekor gösterilir.
+
+import { BUL_SORU_SAYISI, BUL_TOLERANS_KM } from './ayarlar.js';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const REKOR_ANAHTARI = 'haritalarla-cografya:rekor:';
+
+/** İki [boylam, enlem] noktası arasındaki mesafe (km). */
+export function mesafeKm([lon1, lat1], [lon2, lat2]) {
+  const R = 6371;
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLon = (lon2 - lon1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/** Tolerans içindeyse 100; dışındaysa uzaklaştıkça azalan puan. */
+export function puanHesapla(km, tolerans) {
+  if (km <= tolerans) return 100;
+  return Math.round(100 * Math.exp(-(km - tolerans) / 100));
+}
+
+function karistir(dizi) {
+  const a = [...dizi];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function rekorOku(kategori) {
+  try {
+    return Number(localStorage.getItem(REKOR_ANAHTARI + kategori)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function rekorYaz(kategori, puan) {
+  try {
+    localStorage.setItem(REKOR_ANAHTARI + kategori, String(puan));
+  } catch {
+    /* gizli sekme vb.: rekor saklanamaz, sorun değil */
+  }
+}
+
+function oge(etiket, sinif, metin) {
+  const e = document.createElement(etiket);
+  if (sinif) e.className = sinif;
+  if (metin !== undefined) e.textContent = metin;
+  return e;
+}
+
+export class BulModu {
+  /**
+   * @param harita   Harita örneği
+   * @param secenek  { havuz: () => öğe dizisi, kategori: () => kategori id'si, katmanBilgisi, ogeler: {...DOM}, calismayaDon: fn }
+   */
+  constructor(harita, secenek) {
+    this.harita = harita;
+    this.s = secenek;
+    this.e = secenek.ogeler;
+    this.aktif = false;
+    this.isaretler = []; // { yer, xy }
+
+    harita.tiklaninca((lonlat, xy) => this.#tikla(lonlat, xy));
+    harita.degisince(() => this.#konumla());
+    this.e.sonraki.addEventListener('click', () => this.#sonraki());
+  }
+
+  baslat() {
+    this.aktif = true;
+    this.#temizle();
+    this.e.turSonu.hidden = true;
+    this.e.cubuk.hidden = false;
+
+    const havuz = this.s.havuz();
+    this.sorular = karistir(havuz).slice(0, BUL_SORU_SAYISI);
+    this.sira = 0;
+    this.toplam = 0;
+    this.cevaplar = [];
+
+    if (this.sorular.length === 0) {
+      this.e.soruNo.textContent = '';
+      this.e.soru.textContent = 'Bu katmanda henüz onaylanmış yer yok.';
+      this.e.soruTuru.textContent = '';
+      this.e.sonuc.textContent = '';
+      this.e.puan.textContent = '';
+      this.e.sonraki.hidden = true;
+      return;
+    }
+    this.#soruGoster();
+  }
+
+  durdur() {
+    this.aktif = false;
+    this.#temizle();
+    this.e.cubuk.hidden = true;
+    this.e.turSonu.hidden = true;
+  }
+
+  #soruGoster() {
+    const o = this.sorular[this.sira];
+    const k = this.s.katmanBilgisi[o.katman];
+    this.bekliyor = true;
+    this.#temizle();
+    this.e.soruNo.textContent = `Soru ${this.sira + 1} / ${this.sorular.length}`;
+    this.e.soru.textContent = `${o.ad} nerede?`;
+    this.e.soruTuru.textContent = k.tekil;
+    this.e.soruTuru.style.setProperty('--renk', k.renk);
+    this.e.sonuc.textContent = 'Haritada yerini tıkla.';
+    this.e.sonuc.className = 'bul-sonuc';
+    this.e.puan.innerHTML = `Puan: <b>${this.toplam}</b>`;
+    this.e.sonraki.hidden = true;
+  }
+
+  #tikla(lonlat, xy) {
+    if (!this.aktif || !this.bekliyor) return;
+    this.bekliyor = false;
+
+    const o = this.sorular[this.sira];
+    const k = this.s.katmanBilgisi[o.katman];
+    const tolerans = o.tolerans_km ?? BUL_TOLERANS_KM[o.katman] ?? 20;
+    const km = mesafeKm(lonlat, o.konum);
+    const puan = puanHesapla(km, tolerans);
+    this.toplam += puan;
+    this.cevaplar.push({ oge: o, km, puan });
+
+    const dogruXY = this.harita.konum(o.konum);
+
+    // Tıklanan nokta ile doğru yer arasına kesikli çizgi
+    if (puan < 100) {
+      const cizgi = document.createElementNS(SVG_NS, 'line');
+      cizgi.setAttribute('x1', xy[0]);
+      cizgi.setAttribute('y1', xy[1]);
+      cizgi.setAttribute('x2', dogruXY[0]);
+      cizgi.setAttribute('y2', dogruXY[1]);
+      cizgi.setAttribute('class', 'bul-cizgi');
+      cizgi.setAttribute('vector-effect', 'non-scaling-stroke');
+      this.harita.cizimKatmani.append(cizgi);
+    }
+
+    // Tıklanan nokta
+    const tik = oge('div', 'pin-yeri');
+    tik.append(oge('div', 'bul-tik'));
+    this.harita.ustKatman.append(tik);
+    this.isaretler.push({ yer: tik, xy });
+
+    // Doğru yer ve adı
+    const dogru = oge('div', 'pin-yeri acik');
+    const nokta = oge('div', 'bul-dogru');
+    nokta.style.setProperty('--renk', k.renk);
+    const etiket = oge('div', 'etiket', o.ad);
+    dogru.append(nokta, etiket);
+    this.harita.ustKatman.append(dogru);
+    this.isaretler.push({ yer: dogru, xy: dogruXY, etiket });
+    this.#konumla();
+
+    if (puan === 100) {
+      this.e.sonuc.textContent = 'Tam isabet! +100';
+      this.e.sonuc.className = 'bul-sonuc iyi';
+    } else {
+      this.e.sonuc.textContent = `${Math.round(km)} km uzaktaydın. +${puan}`;
+      this.e.sonuc.className = 'bul-sonuc' + (puan >= 50 ? ' orta' : ' kotu');
+    }
+    this.e.puan.innerHTML = `Puan: <b>${this.toplam}</b>`;
+
+    const son = this.sira === this.sorular.length - 1;
+    this.e.sonraki.textContent = son ? 'Sonucu gör' : 'Sonraki soru';
+    this.e.sonraki.hidden = false;
+    this.e.sonraki.focus();
+  }
+
+  #sonraki() {
+    if (this.sira < this.sorular.length - 1) {
+      this.sira++;
+      this.#soruGoster();
+    } else {
+      this.#turSonu();
+    }
+  }
+
+  #turSonu() {
+    this.#temizle();
+    this.e.sonraki.hidden = true;
+    this.e.sonuc.textContent = '';
+    this.e.soruNo.textContent = 'Tur bitti';
+    this.e.soru.textContent = 'Sonuçların haritanın üstünde.';
+    this.e.soruTuru.textContent = '';
+
+    const kategori = this.s.kategori();
+    const enFazla = this.sorular.length * 100;
+    const eskiRekor = rekorOku(kategori);
+    const yeniRekor = this.toplam > eskiRekor;
+    if (yeniRekor) rekorYaz(kategori, this.toplam);
+
+    const kutu = this.e.turSonu;
+    const icerik = oge('div', 'tur-sonu-kart');
+    icerik.setAttribute('role', 'dialog');
+    icerik.setAttribute('aria-label', 'Tur sonucu');
+
+    icerik.append(oge('p', 'tur-sonu-ust', 'Tur bitti'));
+    const skor = oge('p', 'tur-sonu-skor');
+    skor.append(oge('b', '', String(this.toplam)), ` / ${enFazla}`);
+    icerik.append(skor);
+    icerik.append(
+      oge('p', 'tur-sonu-rekor', yeniRekor ? 'Yeni rekor!' : `Rekorun: ${eskiRekor}`)
+    );
+
+    const tekrar = this.cevaplar
+      .filter((c) => c.puan < 70)
+      .sort((a, b) => b.km - a.km)
+      .slice(0, 5);
+    if (tekrar.length) {
+      icerik.append(oge('p', 'tur-sonu-baslik', 'Tekrar çalışman gerekenler'));
+      const liste = oge('ul', 'tur-sonu-liste');
+      for (const c of tekrar) {
+        const li = oge('li');
+        li.append(oge('span', '', c.oge.ad), oge('span', 'tur-sonu-km', `${Math.round(c.km)} km`));
+        liste.append(li);
+      }
+      icerik.append(liste);
+    } else {
+      icerik.append(oge('p', 'tur-sonu-baslik', 'Hepsini yakın buldun, harika!'));
+    }
+
+    const dugmeler = oge('div', 'tur-sonu-dugmeler');
+    const yeni = oge('button', 'dugme dugme-dolu', 'Yeni tur');
+    yeni.type = 'button';
+    yeni.addEventListener('click', () => this.baslat());
+    const don = oge('button', 'dugme dugme-cizgi', 'Çalışma moduna dön');
+    don.type = 'button';
+    don.addEventListener('click', () => this.s.calismayaDon());
+    dugmeler.append(yeni, don);
+    icerik.append(dugmeler);
+
+    kutu.replaceChildren(icerik);
+    kutu.hidden = false;
+    yeni.focus();
+  }
+
+  #temizle() {
+    for (const i of this.isaretler) i.yer.remove();
+    this.isaretler = [];
+    this.harita.cizimKatmani.replaceChildren();
+  }
+
+  #konumla() {
+    for (const i of this.isaretler) {
+      const { sol, ust, gorunur } = this.harita.ekranKonumu(i.xy);
+      i.yer.style.left = `${sol}%`;
+      i.yer.style.top = `${ust}%`;
+      i.yer.classList.toggle('disarida', !gorunur);
+      if (i.etiket) {
+        i.etiket.classList.toggle('alta', ust < 14);
+        i.etiket.classList.toggle('saga-yasla', sol > 86);
+        i.etiket.classList.toggle('sola-yasla', sol < 10);
+      }
+    }
+  }
+}

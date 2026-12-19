@@ -1,6 +1,6 @@
 [
-  {"id": "van-golu", "ad": "Van Gölü", "katman": "gol", "olusum": "volkanik set", "konum": [42.9, 38.65], "bolge": "Doğu Anadolu", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
-  {"id": "tuz-golu", "ad": "Tuz Gölü", "katman": "gol", "olusum": "tektonik", "konum": [33.35, 38.75], "bolge": "İç Anadolu", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "van-golu", "ad": "Van Gölü", "katman": "gol", "olusum": "volkanik set", "konum": [42.9, 38.65], "tolerans_km": 50, "bolge": "Doğu Anadolu", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "tuz-golu", "ad": "Tuz Gölü", "katman": "gol", "olusum": "tektonik", "konum": [33.35, 38.75], "tolerans_km": 35, "bolge": "İç Anadolu", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
   {"id": "beysehir-golu", "ad": "Beyşehir Gölü", "katman": "gol", "olusum": "tektonik", "konum": [31.52, 37.73], "bolge": "Akdeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
   {"id": "egirdir-golu", "ad": "Eğirdir Gölü", "katman": "gol", "olusum": "tektonik", "konum": [30.85, 37.97], "bolge": "Akdeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
   {"id": "burdur-golu", "ad": "Burdur Gölü", "katman": "gol", "olusum": "tektonik", "konum": [30.18, 37.73], "bolge": "Akdeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},

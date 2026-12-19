@@ -254,6 +254,136 @@ h1 {
 .yk-dugme + .yk-dugme { border-top: 1px solid var(--golge); }
 .yk-dugme:hover { background: rgba(43, 36, 24, 0.06); }
 
+/* ---------- Mod seçimi ---------- */
+
+.modlar { display: flex; }
+
+.mod {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1.5px solid var(--metin);
+  background: transparent;
+  color: var(--metin);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+.mod:first-child { border-radius: 8px 0 0 8px; }
+.mod:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.mod:hover { background: rgba(43, 36, 24, 0.06); }
+.mod[aria-pressed='true'] { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+
+/* ---------- Haritada bul ---------- */
+
+.harita.bul-modu { cursor: crosshair; }
+.harita.bul-modu.surukleniyor { cursor: grabbing; }
+
+.bul-cubugu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 18px;
+  border: 2px solid var(--metin);
+  border-radius: 6px;
+  background: var(--simge-zemin);
+}
+.bul-cubugu[hidden] { display: none; }
+
+.bul-soru { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bul-soru-no { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--metin-ikincil); }
+.bul-soru-metin { font-family: var(--baslik-font); font-size: 24px; font-weight: 700; line-height: 1.2; }
+.bul-soru-turu {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--renk);
+  color: var(--renk);
+  font-family: var(--metin-font);
+  font-size: 13px;
+  font-weight: 700;
+}
+.bul-soru-turu:empty { display: none; }
+
+.bul-sonuc { margin: 0; font-size: 17px; font-weight: 600; color: var(--metin-ikincil); }
+.bul-sonuc.iyi { color: #3F5A17; }
+.bul-sonuc.orta { color: #7A5300; }
+.bul-sonuc.kotu { color: #8A3B12; }
+
+.bul-sag { display: flex; align-items: center; gap: 16px; }
+.bul-puan { font-size: 16px; color: var(--metin-ikincil); }
+.bul-puan b { color: var(--metin); font-size: 20px; }
+
+.bul-cizgi { stroke: var(--metin); stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
+
+.bul-tik {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--metin);
+  border: 3px solid var(--simge-zemin);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.bul-dogru {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--renk);
+  border: 3px solid var(--simge-zemin);
+  box-shadow: 0 0 0 3px var(--renk), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.bul-dogru + .etiket { bottom: 26px; }
+.bul-dogru + .etiket.alta { bottom: auto; top: 26px; }
+
+/* Tur sonu kartı */
+
+.tur-sonu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(43, 36, 24, 0.35);
+  padding: 16px;
+  z-index: 5;
+}
+.tur-sonu[hidden] { display: none; }
+
+.tur-sonu-kart {
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--zemin);
+  border: 2px solid var(--metin);
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 var(--golge);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tur-sonu-kart p { margin: 0; }
+.tur-sonu-ust { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--metin-ikincil); }
+.tur-sonu-skor { font-family: var(--baslik-font); font-size: 22px; color: var(--metin-ikincil); }
+.tur-sonu-skor b { font-size: 44px; color: var(--metin); }
+.tur-sonu-rekor { font-weight: 700; color: var(--vurgu); }
+.tur-sonu-baslik { margin-top: 10px !important; font-weight: 700; }
+.tur-sonu-liste { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.tur-sonu-liste li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--golge); }
+.tur-sonu-km { color: var(--metin-ikincil); white-space: nowrap; }
+.tur-sonu-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+[hidden] { display: none !important; }
+
 /* ---------- Alt bölüm ---------- */
 
 .alt-bilgi {

@@ -1,5 +1,6 @@
 import './style.css';
 import { Harita } from './harita.js';
+import { BulModu } from './bul.js';
 import { DEPO_URL, TASLAK_MOD, KATMANLAR, IKONLAR } from './ayarlar.js';
 
 // data/ klasöründeki bütün .json dosyaları otomatik yüklenir.
@@ -18,9 +19,17 @@ const tumOgeler = Object.values(veriDosyalari)
   .sort((a, b) => katmanSirasi.indexOf(a.katman) - katmanSirasi.indexOf(b.katman));
 
 const durum = {
+  mod: 'calis', // 'calis' | 'bul'
   kategori: 'tumu',
   acik: new Set(),
 };
+
+const IPUCLARI = {
+  calis: 'Bir simgeye tıkla, adını gör. Tekrar tıklarsan gizlenir. Fare tekerleğiyle yakınlaş, sürükleyerek gez.',
+  bul: 'Adı verilen yeri haritada tıkla. Ne kadar yakınsan o kadar çok puan. Yakınlaşmak serbest!',
+};
+
+let bulModu = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -57,6 +66,7 @@ function kategorileriCiz() {
       d.addEventListener('click', () => {
         durum.kategori = s.id;
         guncelle();
+        if (durum.mod === 'bul') bulModu.baslat();
       });
       return d;
     })
@@ -84,6 +94,7 @@ function pinleriKur(harita) {
     const k = katmanBilgisi[o.katman];
     const yer = document.createElement('div');
     yer.className = 'pin-yeri';
+    yer.dataset.id = o.id;
 
     const dugme = document.createElement('button');
     dugme.type = 'button';
@@ -121,6 +132,20 @@ function konumlariGuncelle(harita) {
 }
 
 // ---------- Genel güncelleme ----------
+
+function modSec(mod) {
+  durum.mod = mod;
+  for (const d of document.querySelectorAll('.mod')) {
+    d.setAttribute('aria-pressed', String(d.dataset.mod === mod));
+  }
+  const bul = mod === 'bul';
+  $('harita').querySelector('.pin-katmani').hidden = bul; // çalışma simgeleri
+  $('eylemler').hidden = bul;
+  $('ipucu').textContent = IPUCLARI[mod];
+  $('harita').classList.toggle('bul-modu', bul);
+  if (bul) bulModu.baslat();
+  else bulModu.durdur();
+}
 
 function guncelle() {
   const gorunen = new Set(gorunenOgeler().map((o) => o.id));
@@ -160,6 +185,26 @@ async function basla() {
 
   pinleriKur(harita);
   harita.degisince(() => konumlariGuncelle(harita));
+
+  bulModu = new BulModu(harita, {
+    havuz: gorunenOgeler,
+    kategori: () => durum.kategori,
+    katmanBilgisi,
+    calismayaDon: () => modSec('calis'),
+    ogeler: {
+      cubuk: $('bul-cubugu'),
+      soruNo: $('bul-soru-no'),
+      soru: $('bul-soru'),
+      soruTuru: $('bul-soru-turu'),
+      sonuc: $('bul-sonuc'),
+      puan: $('bul-puan'),
+      sonraki: $('bul-sonraki'),
+      turSonu: $('tur-sonu'),
+    },
+  });
+  for (const d of document.querySelectorAll('.mod')) {
+    d.addEventListener('click', () => modSec(d.dataset.mod));
+  }
   konumlariGuncelle(harita);
   guncelle();
 
