@@ -1,62 +1,80 @@
-# Haritalarla Coğrafya
+<p align="center">
+  <img src="public/logo.svg" alt="Haritalarla Coğrafya logosu" width="120">
+</p>
 
-KPSS ve AGS'ye hazırlananlar için **ücretsiz ve açık kaynak** Türkiye dilsiz harita çalışması. Kâğıda harita çıktısı alıp üzerine yazmak yerine, tarayıcıda haritadaki simgelere tıklayarak dağları, gölleri ve ovaları çalışırsınız.
+<h1 align="center">Haritalarla Coğrafya</h1>
 
-- Üyelik yok, reklam yok, ücret yok.
-- Haritadaki simgeye tıkla, adını gör; tekrar tıkla, gizle.
-- Katman seç (göller, dağlar, ovalar), yakınlaş, sürükleyerek gez.
+<p align="center">
+  KPSS ve AGS için <b>ücretsiz ve açık kaynak</b> Türkiye dilsiz harita çalışması.<br>
+  Üyelik yok, reklam yok, çıktı almak yok. Siteyi aç ve çalış.
+</p>
 
-> Proje MVP aşamasında. Veriler bir coğrafya öğretmeninin kontrolünden geçtikçe yayına alınıyor.
+<p align="center">
+  <a href="https://isleyenahmet.github.io/haritalarlaCografya/"><b>→ Siteyi aç: isleyenahmet.github.io/haritalarlaCografya</b></a>
+</p>
 
-## Bilgisayarınızda çalıştırma
+<p align="center">
+  <img src="docs/ekran-goruntusu.png" alt="Haritalarla Coğrafya ekran görüntüsü: Türkiye dilsiz haritası üzerinde göl, dağ ve ova simgeleri" width="900">
+</p>
 
-Gerekenler: [Node.js](https://nodejs.org/) 20 veya üstü.
+## Neden?
+
+KPSS ve AGS'ye hazırlanan pek çok kişi coğrafyayı hâlâ kâğıda dilsiz harita çıktısı alıp üzerine yazarak çalışıyor. Bu hem zaman hem kâğıt israfı. Haritalarla Coğrafya aynı çalışmayı tarayıcıda yapmanızı sağlar: harita hazır, simgeler yerinde. Siz sadece bilip bilmediğinizi kontrol edersiniz.
+
+## Nasıl kullanılır?
+
+1. Haritada bir simgeye tıkla, o yerin adı görünsün. Önce tahmin et, sonra aç.
+2. Tekrar tıklarsan ad gizlenir. Böylece aynı haritada tekrar tekrar çalışabilirsin.
+3. Üstteki düğmelerle sadece gölleri, dağları ya da ovaları göster.
+4. Fare tekerleğiyle yakınlaş, sürükleyerek haritada gez.
+
+## Haritada neler var?
+
+| Katman | Simge | Örnekler |
+|---|---|---|
+| Göller | dalga | Van Gölü, Tuz Gölü, Salda Gölü, Bafa Gölü… |
+| Dağlar | tepe | Ağrı Dağı, Erciyes Dağı, Kaçkar Dağı, Uludağ… |
+| Ovalar | yatay çizgiler | Çukurova, Konya Ovası, Bafra Ovası, Harran Ovası… |
+
+Bilgiler bir coğrafya öğretmeninin kontrolünden geçiyor. Onaylanan yerler siteye ekleniyor, liste zamanla büyüyecek.
+
+## Sırada ne var?
+
+- Yeni katmanlar: platolar, akarsular, kıyı şekilleri, madenler, enerji santralleri
+- "Haritada bul" modu: adı verilen yeri haritada işaretle
+- Yanlış yaptığın yerleri ayrıca tekrar etme
+
+Hepsi yine üyeliksiz çalışacak; ilerlemen sadece kendi tarayıcında saklanacak.
+
+## Katkı ver
+
+Kod bilmen gerekmiyor.
+
+- **Hata mı gördün?** Yanlış yerde duran bir simge, eksik bir göl, yanlış yazılmış bir ad… [Issue açarak](https://github.com/isleyenahmet/haritalarlaCografya/issues) bildir.
+- **Coğrafya öğretmeni misin?** Verilerin doğrulanmasında yardımın çok değerli. Nasıl yapılacağı [CONTRIBUTING.md](CONTRIBUTING.md) dosyasında.
+- **Beğendiysen** depoya yıldız ver ve sınava hazırlanan arkadaşlarınla paylaş.
+
+## Geliştiriciler için
+
+Site, sunucusu olmayan statik bir sayfa: Vite + düz JavaScript, harita `d3-geo` ile SVG olarak çiziliyor.
 
 ```bash
 npm install
-npm run dev
+npm run dev       # http://localhost:5173 — doğrulanmamış (taslak) öğeler de görünür
+npm run build     # dist/ klasörüne yalnızca onaylı öğelerle derler
 ```
 
-Terminalde çıkan adresi (genellikle http://localhost:5173) tarayıcıda açın. Geliştirme modunda doğrulanmamış (taslak) öğeler de kesik kenarlı simgeyle görünür.
-
-Yayın için derleme:
-
-```bash
-npm run build      # dist/ klasörüne yalnızca doğrulanmış öğelerle derler
-npm run preview    # derlenmiş siteyi yerelde gösterir
+```
+data/          Katman verileri (göller, dağlar, ovalar)
+public/geo/    Haritanın çizgileri (Türkiye, iller, komşu ülkeler, göller)
+scripts/       Harita dosyasını ham Natural Earth verisinden üreten betik
+src/           Sitenin kodu (ayarlar, harita, simgeler, stil)
 ```
 
-## Klasör yapısı
+`main` dalına her gönderimde site GitHub Actions ile derlenip GitHub Pages'te yayınlanır (`.github/workflows/deploy.yml`). Haritayı yeniden üretmek için `scripts/harita-hazirla.mjs` dosyasının başındaki açıklamaya bakın.
 
-```
-data/            Katman verileri (göller, dağlar, ovalar) — CC BY-SA 4.0
-public/geo/      Haritanın çizgileri (Türkiye, iller, komşu ülkeler, göller)
-scripts/         Harita dosyasını ham veriden üreten betik
-src/             Sitenin kodu
-  ayarlar.js     Depo adresi, katman renkleri, taslak mod
-  harita.js      Haritayı çizer; yakınlaştırma ve kaydırma
-  main.js        Simgeler, filtreler, düğmeler
-  style.css      "Klasik Atlas" görünümü
-```
-
-## Veri eklemek
-
-Bkz. [CONTRIBUTING.md](CONTRIBUTING.md). Kısaca: `data/` altındaki JSON dosyalarına bir satır ekleyin, `kaynak` yazın, `dogrulandi` alanını öğretmen onayından sonra `true` yapın.
-
-## Haritayı yeniden üretmek
-
-`public/geo/turkiye.topo.json` hazır gelir; çoğu zaman dokunmanız gerekmez. Yeniden üretmek için `scripts/harita-hazirla.mjs` dosyasının başındaki üç Natural Earth dosyasını `ham-veri/` klasörüne indirip `npm run harita` çalıştırın.
-
-## Yayınlama (GitHub Pages)
-
-1. Depoyu GitHub'a gönderin.
-2. Depoda **Settings → Pages → Source** kısmından **GitHub Actions**'ı seçin.
-3. `main` dalına her gönderimde site otomatik derlenip yayınlanır (`.github/workflows/deploy.yml`).
-
-`src/ayarlar.js` içindeki `DEPO_URL` değerini kendi depo adresinizle değiştirmeyi unutmayın.
-
-## Lisans ve kaynaklar
+## Lisans
 
 - Kod: [MIT](LICENSE)
-- İçerik (`data/`): [CC BY-SA 4.0](data/LISANS.md)
+- İçerik (`data/` klasörü): [CC BY-SA 4.0](data/LISANS.md)
 - Harita çizgileri: [Natural Earth](https://www.naturalearthdata.com/) (kamu malı)

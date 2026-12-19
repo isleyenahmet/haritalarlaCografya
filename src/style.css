@@ -63,13 +63,10 @@ button { font: inherit; }
 .marka { display: flex; align-items: center; gap: 14px; }
 
 .logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid var(--metin);
-  background: var(--kara);
-  display: grid;
-  place-items: center;
+  width: 52px;
+  height: 52px;
+  display: block;
+  flex: none;
 }
 
 h1 {
