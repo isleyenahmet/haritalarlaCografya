@@ -1,6 +1,7 @@
 import './style.css';
 import { Harita } from './harita.js';
 import { BulModu } from './bul.js';
+import { yanlisIdleri } from './yanlislar.js';
 import { DEPO_URL, TASLAK_MOD, KATMANLAR, IKONLAR } from './ayarlar.js';
 
 // data/ klasöründeki bütün .json dosyaları otomatik yüklenir.
@@ -47,6 +48,10 @@ function ikon(katman, boyut = 18) {
 }
 
 function gorunenOgeler() {
+  if (durum.kategori === 'yanlis') {
+    const idler = yanlisIdleri();
+    return tumOgeler.filter((o) => idler.has(o.id));
+  }
   return tumOgeler.filter((o) => durum.kategori === 'tumu' || o.katman === durum.kategori);
 }
 
@@ -54,13 +59,22 @@ function gorunenOgeler() {
 
 function kategorileriCiz() {
   const kap = $('kategoriler');
+  const yanlislar = yanlisIdleri();
+  const yanlisSayisi = tumOgeler.filter((o) => yanlislar.has(o.id)).length;
   const secenekler = [{ id: 'tumu', ad: 'Tümü' }, ...KATMANLAR];
+  // "Yanlışlarım" düğmesi yalnızca listede yer varken (ya da o an seçiliyken) görünür
+  if (yanlisSayisi > 0 || durum.kategori === 'yanlis') secenekler.push({ id: 'yanlis', ad: 'Yanlışlarım' });
   kap.replaceChildren(
     ...secenekler.map((s) => {
-      const sayi = s.id === 'tumu' ? tumOgeler.length : tumOgeler.filter((o) => o.katman === s.id).length;
+      const sayi =
+        s.id === 'tumu'
+          ? tumOgeler.length
+          : s.id === 'yanlis'
+            ? yanlisSayisi
+            : tumOgeler.filter((o) => o.katman === s.id).length;
       const d = document.createElement('button');
       d.type = 'button';
-      d.className = 'kategori';
+      d.className = 'kategori' + (s.id === 'yanlis' ? ' kategori-yanlis' : '');
       d.dataset.id = s.id;
       d.innerHTML = `${s.ad} <span class="kategori-sayi">(${sayi})</span>`;
       d.addEventListener('click', () => {
@@ -191,6 +205,16 @@ async function basla() {
     kategori: () => durum.kategori,
     katmanBilgisi,
     calismayaDon: () => modSec('calis'),
+    yanlisDegisti: () => {
+      kategorileriCiz();
+      guncelle();
+    },
+    yanlislariCalis: () => {
+      durum.kategori = 'yanlis';
+      kategorileriCiz();
+      guncelle();
+      bulModu.baslat();
+    },
     ogeler: {
       cubuk: $('bul-cubugu'),
       soruNo: $('bul-soru-no'),

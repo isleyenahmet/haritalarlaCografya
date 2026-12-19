@@ -17,6 +17,9 @@ Veriler `data/` klasöründe, her katman için ayrı bir dosyada durur:
 - `data/ovalar.json`
 - `data/madenler.json`
 - `data/enerji.json`
+- `data/platolar.json`
+- `data/gecitler.json`
+- `data/kiyi.json`
 
 Her satır bir yerdir:
 
@@ -28,10 +31,10 @@ Her satır bir yerdir:
 |---|---|
 | `id` | Türkçe karaktersiz, küçük harf, tireli kısa ad. Her öğede farklı olmalı. |
 | `ad` | Haritada görünecek ad. |
-| `katman` | `gol`, `dag`, `ova`, `maden` veya `enerji`. |
+| `katman` | `gol`, `dag`, `ova`, `maden`, `enerji`, `plato`, `gecit` veya `kiyi`. |
 | `olusum` | İsteğe bağlı. Göl için: tektonik, karstik, volkanik set, heyelan set, alüvyal set, kıyı set… Dağ için: kıvrım, kırılma, volkanik. |
 | `tolerans_km` | İsteğe bağlı. "Haritada bul" modunda, tıklama doğru yere bu kadar km yakınsa tam puan verilir. Van Gölü veya uzun dağ sıraları gibi geniş yerler için büyütülür. Yazılmazsa katmanın varsayılanı (`src/ayarlar.js`) kullanılır. |
-| `tur` | Maden ve enerji katmanlarında: maden ya da kaynak türü (demir, bor, linyit, hidroelektrik, jeotermal…). |
+| `tur` | Maden, enerji ve kıyı katmanlarında tür: demir, bor, linyit, hidroelektrik, jeotermal… ya da körfez, yarımada, burun, ada. |
 | `konum` | `[boylam, enlem]` sırasıyla, ondalık derece. Dikkat: önce **boylam** (doğu), sonra **enlem** (kuzey). Alanlarda (ova vb.) yaklaşık merkez. |
 | `bolge` | Coğrafi bölge adı. |
 | `kaynak` | Bilginin nereden alındığı. Zorunlu. |

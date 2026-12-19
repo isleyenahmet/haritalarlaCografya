@@ -1,0 +1,12 @@
+[
+  {"id": "gulek-gecidi", "ad": "Gülek Geçidi", "katman": "gecit", "konum": [34.78, 37.28], "bolge": "Akdeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "belen-gecidi", "ad": "Belen Geçidi", "katman": "gecit", "konum": [36.22, 36.49], "bolge": "Akdeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "sertavul-gecidi", "ad": "Sertavul Geçidi", "katman": "gecit", "konum": [33.28, 36.93], "bolge": "Akdeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "cubuk-gecidi", "ad": "Çubuk Geçidi", "katman": "gecit", "konum": [30.48, 37.29], "bolge": "Akdeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "kop-gecidi", "ad": "Kop Geçidi", "katman": "gecit", "konum": [40.54, 40.03], "bolge": "Karadeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "zigana-gecidi", "ad": "Zigana Geçidi", "katman": "gecit", "konum": [39.42, 40.63], "bolge": "Karadeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "ovit-gecidi", "ad": "Ovit Geçidi", "katman": "gecit", "konum": [40.98, 40.62], "bolge": "Karadeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "ilgaz-gecidi", "ad": "Ilgaz Geçidi", "katman": "gecit", "konum": [33.72, 41.07], "bolge": "Karadeniz", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "sakaltutan-gecidi", "ad": "Sakaltutan Geçidi", "katman": "gecit", "konum": [39.13, 39.92], "bolge": "Doğu Anadolu", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false},
+  {"id": "guzeldere-gecidi", "ad": "Güzeldere Geçidi", "katman": "gecit", "konum": [43.4, 38.4], "bolge": "Doğu Anadolu", "kaynak": "Taslak (Claude). Konum yaklaşık; Wikidata ve ders kitabıyla kontrol edilecek.", "dogrulandi": false}
+]

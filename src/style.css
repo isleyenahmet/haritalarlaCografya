@@ -97,7 +97,7 @@ h1 {
 
 /* ---------- Araç çubuğu ---------- */
 
-.arac-cubugu {
+.mod-satiri {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -109,7 +109,7 @@ h1 {
 
 .kategori {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: 999px;
   border: 1.5px solid var(--metin);
   background: transparent;
@@ -121,6 +121,8 @@ h1 {
 .kategori:hover { background: rgba(43, 36, 24, 0.06); }
 .kategori[aria-pressed='true'] { background: var(--metin); color: var(--simge-zemin); }
 .kategori-sayi { opacity: 0.7; }
+.kategori-yanlis { border-style: dashed; border-color: #8A3B12; color: #8A3B12; }
+.kategori-yanlis[aria-pressed='true'] { background: #8A3B12; border-color: #8A3B12; border-style: solid; color: var(--simge-zemin); }
 
 .sayac { font-size: 15px; color: var(--metin-ikincil); margin-right: 6px; }
 .sayac b { color: var(--metin); }
@@ -377,6 +379,7 @@ h1 {
 .tur-sonu-skor b { font-size: 44px; color: var(--metin); }
 .tur-sonu-rekor { font-weight: 700; color: var(--vurgu); }
 .tur-sonu-baslik { margin-top: 10px !important; font-weight: 700; }
+.tur-sonu-not { font-size: 14px; color: var(--metin-ikincil); }
 .tur-sonu-liste { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .tur-sonu-liste li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--golge); }
 .tur-sonu-km { color: var(--metin-ikincil); white-space: nowrap; }

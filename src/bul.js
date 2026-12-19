@@ -2,6 +2,7 @@
 // mesafeye göre puan alır. Tur sonunda özet ve tarayıcıda saklanan rekor gösterilir.
 
 import { BUL_SORU_SAYISI, BUL_TOLERANS_KM } from './ayarlar.js';
+import { cevabiIsle, yanlisIdleri } from './yanlislar.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const REKOR_ANAHTARI = 'haritalarla-cografya:rekor:';
@@ -85,7 +86,10 @@ export class BulModu {
 
     if (this.sorular.length === 0) {
       this.e.soruNo.textContent = '';
-      this.e.soru.textContent = 'Bu katmanda henüz onaylanmış yer yok.';
+      this.e.soru.textContent =
+        this.s.kategori() === 'yanlis'
+          ? 'Yanlışlarım listen boş. Harika!'
+          : 'Bu katmanda henüz onaylanmış yer yok.';
       this.e.soruTuru.textContent = '';
       this.e.sonuc.textContent = '';
       this.e.puan.textContent = '';
@@ -128,6 +132,7 @@ export class BulModu {
     const puan = puanHesapla(km, tolerans);
     this.toplam += puan;
     this.cevaplar.push({ oge: o, km, puan });
+    if (cevabiIsle(o.id, puan)) this.s.yanlisDegisti();
 
     const dogruXY = this.harita.konum(o.konum);
 
@@ -216,6 +221,7 @@ export class BulModu {
       .slice(0, 5);
     if (tekrar.length) {
       icerik.append(oge('p', 'tur-sonu-baslik', 'Tekrar çalışman gerekenler'));
+      icerik.append(oge('p', 'tur-sonu-not', 'Bunlar "Yanlışlarım" listene eklendi.'));
       const liste = oge('ul', 'tur-sonu-liste');
       for (const c of tekrar) {
         const li = oge('li');
@@ -234,7 +240,15 @@ export class BulModu {
     const don = oge('button', 'dugme dugme-cizgi', 'Çalışma moduna dön');
     don.type = 'button';
     don.addEventListener('click', () => this.s.calismayaDon());
-    dugmeler.append(yeni, don);
+    dugmeler.append(yeni);
+    const yanlisSayisi = yanlisIdleri().size;
+    if (yanlisSayisi > 0 && kategori !== 'yanlis') {
+      const yanlis = oge('button', 'dugme dugme-cizgi', `Yanlışlarımı çalış (${yanlisSayisi})`);
+      yanlis.type = 'button';
+      yanlis.addEventListener('click', () => this.s.yanlislariCalis());
+      dugmeler.append(yanlis);
+    }
+    dugmeler.append(don);
     icerik.append(dugmeler);
 
     kutu.replaceChildren(icerik);

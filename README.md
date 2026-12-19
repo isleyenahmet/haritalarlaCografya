@@ -27,6 +27,8 @@ KPSS ve AGS'ye hazırlanan pek çok kişi coğrafyayı hâlâ kâğıda dilsiz h
 
 **Haritada bul modu:** "Tuz Gölü nerede?" gibi bir soru gelir, haritada yerini tıklarsın. Doğru yer ve kaç km uzakta olduğun gösterilir; ne kadar yakınsan o kadar puan. 10 soruluk turun sonunda puanın, rekorun ve tekrar çalışman gereken yerler listelenir.
 
+**Yanlışlarım:** "Haritada bul"da kaçırdığın yerler (70 puanın altı) otomatik olarak bu listeye girer; tekrar bulduğunda (90 puan ve üstü) listeden çıkar. Listeyi hem Çalış modunda haritada görebilir hem de sadece onlardan tur atabilirsin.
+
 Her iki modda da üstteki düğmelerle tek bir katman (sadece göller, sadece madenler…) seçebilir, fare tekerleğiyle yakınlaşıp sürükleyerek haritada gezebilirsin.
 
 ## Haritada neler var?
@@ -38,14 +40,17 @@ Her iki modda da üstteki düğmelerle tek bir katman (sadece göller, sadece ma
 | Ovalar | yatay çizgiler | Çukurova, Konya Ovası, Bafra Ovası, Harran Ovası… |
 | Madenler | kristal | Divriği (demir), Murgul (bakır), Kırka (bor), Seydişehir (boksit)… |
 | Enerji | şimşek | Zonguldak (taş kömürü), Afşin-Elbistan (linyit), Atatürk Barajı, Kızıldere (jeotermal)… |
+| Platolar | düz tepe | Haymana, Cihanbeyli, Obruk, Erzurum-Kars, Taşeli… |
+| Geçitler | iki tepe arası | Gülek, Belen, Kop, Zigana, Sertavul… |
+| Kıyı şekilleri | çapa | İzmit ve Gökova körfezleri, Datça ve Gelibolu yarımadaları, İnceburun… |
 
 Bilgiler bir coğrafya öğretmeninin kontrolünden geçiyor. Onaylanan yerler siteye ekleniyor, liste zamanla büyüyecek.
 
 ## Sırada ne var?
 
 - Yeni katmanlar: platolar, geçitler, kıyı şekilleri, akarsular
-- Yanlış yaptığın yerleri ayrıca tekrar etme
 - İl bazlı konular: tarım ürünleri, hayvancılık, nüfus
+- Akarsular
 
 Hepsi yine üyeliksiz çalışacak; rekorların ve ilerlemen sadece kendi tarayıcında saklanır.
 
@@ -68,7 +73,7 @@ npm run build     # dist/ klasörüne yalnızca onaylı öğelerle derler
 ```
 
 ```
-data/          Katman verileri (göller, dağlar, ovalar, madenler, enerji)
+data/          Katman verileri (göller, dağlar, ovalar, madenler, enerji, platolar, geçitler, kıyı şekilleri)
 public/geo/    Haritanın çizgileri (Türkiye, iller, komşu ülkeler, göller)
 scripts/       Harita dosyasını ham Natural Earth verisinden üreten betik
 src/           Sitenin kodu (ayarlar, harita, simgeler, stil)
