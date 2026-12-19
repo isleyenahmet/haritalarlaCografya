@@ -28,7 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         # Doğrulanmamış öğeleri de yayınlamak isterseniz alttaki satırın başındaki # işaretini kaldırın:
-        # env: { VITE_TASLAK: '1' }
+        env: { VITE_TASLAK: '1' }
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
