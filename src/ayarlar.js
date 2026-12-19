@@ -1,7 +1,7 @@
 // Sitenin genel ayarları. Kod bilmeyen biri de burayı değiştirebilir.
 
 // GitHub deposunun adresi (sayfanın sağ üstündeki "Kaynak kodu" bağlantısı).
-export const DEPO_URL = 'https://github.com/';
+export const DEPO_URL = 'https://github.com/isleyenahmet/haritalarlaCografya';
 
 // Taslak mod: doğrulanmamış (dogrulandi: false) öğeleri de gösterir.
 // Geliştirirken (npm run dev) her zaman açıktır.

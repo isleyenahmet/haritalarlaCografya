@@ -80,7 +80,8 @@ Kurallar:
 
 - MVP iskeleti hazır ve çalışıyor.
 - `data/` altındaki 89 öğe (35 göl, 25 dağ, 29 ova) Claude'un hazırladığı TASLAK; hepsi `dogrulandi: false`. Konumlar yaklaşık; öğretmen kontrolü bekleniyor. Bu yüzden normal derlemede harita şu an boş çıkar.
-- Sırada: öğretmen doğrulaması, `DEPO_URL`'nin gerçek depo adresiyle değiştirilmesi, GitHub'a gönderip Pages'i açmak.
+- Depo: https://github.com/isleyenahmet/haritalarlaCografya (`DEPO_URL` ayarlandı). Site adresi: https://isleyenahmet.github.io/haritalarlaCografya/
+- Sırada: öğretmen doğrulaması; GitHub'a gönderip Pages'i açmak (Settings > Pages > Source = GitHub Actions).
 
 ## Tasarım: "Klasik Atlas"
 
