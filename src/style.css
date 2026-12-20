@@ -411,6 +411,7 @@ h1 {
   color: var(--metin-ikincil);
 }
 .dipnot p { margin: 0; }
+.dipnot p + p { margin-top: 4px; }
 
 @media (max-width: 640px) {
   .sayfa { padding: 20px 14px 32px; }

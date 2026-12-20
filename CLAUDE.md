@@ -86,6 +86,7 @@ Kurallar:
 - MVP iskeleti hazır ve çalışıyor.
 - `data/` altındaki 181 öğe (35 göl, 25 dağ, 29 ova, 20 maden, 25 enerji, 13 plato, 10 geçit, 24 kıyı şekli) Claude'un hazırladığı TASLAK; hepsi `dogrulandi: false`. Konumlar yaklaşık; öğretmen kontrolü bekleniyor.
 - Site yayında, taslak modda (`deploy.yml`'de `VITE_TASLAK: '1'` açık). Öğretmen onayı tamamlanınca bu satır tekrar yoruma alınmalı.
+- Ziyaretçi istatistiği: Cloudflare Web Analytics (çerezsiz), beacon `index.html` sonunda, hostname `isleyenahmet.github.io`. Dipnotta bununla ilgili şeffaflık satırı var.
 - Logo: `public/logo.svg` / `public/favicon.svg` (şeffaf), `docs/logo-512.png`; paylaşım görseli `public/sosyal-onizleme.png`.
 - Depo: https://github.com/isleyenahmet/haritalarlaCografya (`DEPO_URL` ayarlandı). Site adresi: https://isleyenahmet.github.io/haritalarlaCografya/
 - "Haritada bul" modu eklendi (2026-12-19).
