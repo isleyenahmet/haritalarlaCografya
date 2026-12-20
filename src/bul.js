@@ -1,11 +1,12 @@
 // "Haritada bul" modu: adı verilen yeri kullanıcı haritada işaretler,
 // mesafeye göre puan alır. Tur sonunda özet ve tarayıcıda saklanan rekor gösterilir.
 
-import { BUL_SORU_SAYISI, BUL_TOLERANS_KM } from './ayarlar.js';
+import { BUL_TOLERANS_KM } from './ayarlar.js';
 import { cevabiIsle, yanlisIdleri } from './yanlislar.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const REKOR_ANAHTARI = 'haritalarla-cografya:rekor:';
+const GORULEN_ANAHTARI = 'haritalarla-cografya:gorulen:';
 
 /** İki [boylam, enlem] noktası arasındaki mesafe (km). */
 export function mesafeKm([lon1, lat1], [lon2, lat2]) {
@@ -32,19 +33,39 @@ function karistir(dizi) {
   return a;
 }
 
-function rekorOku(kategori) {
+// Rekorlar katman ve tur uzunluğu başına tutulur (10 soruluk turlarınki eski anahtarla uyumlu)
+const rekorAnahtari = (kategori, n) => REKOR_ANAHTARI + kategori + (n === 10 ? '' : ':' + n);
+
+function rekorOku(kategori, n) {
   try {
-    return Number(localStorage.getItem(REKOR_ANAHTARI + kategori)) || 0;
+    return Number(localStorage.getItem(rekorAnahtari(kategori, n))) || 0;
   } catch {
     return 0;
   }
 }
 
-function rekorYaz(kategori, puan) {
+function rekorYaz(kategori, n, puan) {
   try {
-    localStorage.setItem(REKOR_ANAHTARI + kategori, String(puan));
+    localStorage.setItem(rekorAnahtari(kategori, n), String(puan));
   } catch {
     /* gizli sekme vb.: rekor saklanamaz, sorun değil */
+  }
+}
+
+// Bir katmanda, tüm yerler sorulana kadar tekrar sormamak için görülenler listesi
+function gorulenOku(kategori) {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(GORULEN_ANAHTARI + kategori) || '[]'));
+  } catch {
+    return new Set();
+  }
+}
+
+function gorulenYaz(kategori, kume) {
+  try {
+    localStorage.setItem(GORULEN_ANAHTARI + kategori, JSON.stringify([...kume]));
+  } catch {
+    /* saklanamazsa her tur yine karışık başlar */
   }
 }
 
@@ -79,7 +100,34 @@ export class BulModu {
     this.e.cubuk.hidden = false;
 
     const havuz = this.s.havuz();
-    this.sorular = karistir(havuz).slice(0, BUL_SORU_SAYISI);
+    const secim = this.s.soruSayisi(); // 10, 20 ya da 'hepsi'
+    this.kategori = this.s.kategori();
+    this.havuzBoyu = havuz.length;
+
+    if (secim === 'hepsi') {
+      // Katmandaki her yer bir kez, karışık sırayla
+      this.sorular = karistir(havuz);
+    } else {
+      // Önce bu döngüde henüz sorulmamış yerler; bitince döngü baştan başlar
+      const n = Math.min(secim, havuz.length);
+      const idler = new Set(havuz.map((o) => o.id));
+      let gorulen = new Set([...gorulenOku(this.kategori)].filter((id) => idler.has(id)));
+      if (gorulen.size >= havuz.length) gorulen = new Set();
+      const kalan = karistir(havuz.filter((o) => !gorulen.has(o.id)));
+      this.sorular = kalan.slice(0, n);
+      if (this.sorular.length < n) {
+        // Döngünün sonu: kalanlar yetmezse, yeni döngüden (bu turdakiler hariç) tamamla
+        const buTur = new Set(this.sorular.map((o) => o.id));
+        const ek = karistir(havuz.filter((o) => !buTur.has(o.id))).slice(0, n - this.sorular.length);
+        this.yeniDonguBasi = this.sorular.length; // bu sıradan sonrası yeni döngüye sayılır
+        this.sorular = [...this.sorular, ...ek];
+      } else {
+        this.yeniDonguBasi = null;
+      }
+      this.gorulen = gorulen;
+    }
+    this.secim = secim;
+    this.donguTamamlandi = false;
     this.sira = 0;
     this.toplam = 0;
     this.cevaplar = [];
@@ -141,6 +189,7 @@ export class BulModu {
     const puan = puanHesapla(km, tolerans);
     this.toplam += puan;
     this.cevaplar.push({ oge: o, km, puan });
+    this.#gorulduIsaretle(o);
     if (cevabiIsle(o.id, puan)) this.s.yanlisDegisti();
 
     const dogruXY = this.harita.konum(o.konum);
@@ -199,6 +248,17 @@ export class BulModu {
     this.e.sonraki.focus();
   }
 
+  #gorulduIsaretle(o) {
+    if (this.secim === 'hepsi') return;
+    if (this.yeniDonguBasi !== null && this.sira === this.yeniDonguBasi) {
+      // Önceki döngü tamamlandı, yenisi başlıyor
+      this.donguTamamlandi = true;
+      this.gorulen = new Set();
+    }
+    this.gorulen.add(o.id);
+    gorulenYaz(this.kategori, this.gorulen);
+  }
+
   #sonraki() {
     if (this.sira < this.sorular.length - 1) {
       this.sira++;
@@ -216,11 +276,12 @@ export class BulModu {
     this.e.soru.textContent = 'Sonuçların haritanın üstünde.';
     this.e.soruTuru.textContent = '';
 
-    const kategori = this.s.kategori();
-    const enFazla = this.sorular.length * 100;
-    const eskiRekor = rekorOku(kategori);
+    const kategori = this.kategori;
+    const n = this.sorular.length;
+    const enFazla = n * 100;
+    const eskiRekor = rekorOku(kategori, n);
     const yeniRekor = this.toplam > eskiRekor;
-    if (yeniRekor) rekorYaz(kategori, this.toplam);
+    if (yeniRekor) rekorYaz(kategori, n, this.toplam);
 
     const kutu = this.e.turSonu;
     const icerik = oge('div', 'tur-sonu-kart');
@@ -232,8 +293,25 @@ export class BulModu {
     skor.append(oge('b', '', String(this.toplam)), ` / ${enFazla}`);
     icerik.append(skor);
     icerik.append(
-      oge('p', 'tur-sonu-rekor', yeniRekor ? 'Yeni rekor!' : `Rekorun: ${eskiRekor}`)
+      oge('p', 'tur-sonu-rekor', yeniRekor ? `Yeni rekor! (${n} soruluk tur)` : `${n} soruluk rekorun: ${eskiRekor}`)
     );
+
+    // İlerleme: bu katmandaki yerlerin kaçı soruldu?
+    if (this.secim === 'hepsi') {
+      icerik.append(oge('p', 'tur-sonu-ilerleme', `Bu katmandaki ${this.havuzBoyu} yerin hepsini çalıştın.`));
+    } else {
+      const gorulen = this.gorulen.size;
+      let metin;
+      if (gorulen >= this.havuzBoyu) {
+        metin = `Bu katmandaki ${this.havuzBoyu} yerin hepsi soruldu. Sonraki tur yeni, karışık bir sırayla başlar.`;
+      } else if (this.donguTamamlandi) {
+        metin = `Bu katmandaki ${this.havuzBoyu} yerin hepsi en az bir kez soruldu! Sıra baştan karıştırıldı; yeni sırada ${gorulen} yer soruldu.`;
+      } else {
+        metin = `Bu katmandaki ${this.havuzBoyu} yerden ${gorulen} tanesi soruldu. Sonraki tur kalanlarla devam eder.`;
+      }
+      icerik.append(oge('p', 'tur-sonu-ilerleme', metin));
+    }
+    this.donguTamamlandi = false;
 
     const tekrar = this.cevaplar
       .filter((c) => c.puan < 70)

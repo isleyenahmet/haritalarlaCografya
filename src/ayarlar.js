@@ -36,6 +36,8 @@ export const IKONLAR = {
 };
 
 // "Haritada bul" modu
+// Tur başına soru sayısı seçenekleri ("Hepsi" ayrıca her zaman vardır) ve varsayılan
+export const BUL_SORU_SECENEKLERI = [10, 20];
 export const BUL_SORU_SAYISI = 10;
 
 // Tıklama doğru yere bu kadar km yakınsa tam puan (100) alınır.

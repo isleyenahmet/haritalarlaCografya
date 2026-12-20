@@ -25,7 +25,7 @@ KPSS ve AGS'ye hazırlanan pek çok kişi coğrafyayı hâlâ kâğıda dilsiz h
 
 **Çalış modu:** Haritada bir simgeye tıkla, o yerin adı görünsün. Önce tahmin et, sonra aç. Tekrar tıklarsan ad gizlenir.
 
-**Haritada bul modu:** "Tuz Gölü nerede?" gibi bir soru gelir, haritada yerini tıklarsın. Doğru yer ve kaç km uzakta olduğun gösterilir; ne kadar yakınsan o kadar puan. 10 soruluk turun sonunda puanın, rekorun ve tekrar çalışman gereken yerler listelenir.
+**Haritada bul modu:** "Tuz Gölü nerede?" gibi bir soru gelir, haritada yerini tıklarsın. Doğru yer ve kaç km uzakta olduğun gösterilir; ne kadar yakınsan o kadar puan. Tur uzunluğunu sen seçersin: 10, 20 ya da "Hepsi" (seçili katmandaki her yer bir kez). 10 ve 20 soruluk turlarda bir katmandaki bütün yerler sorulmadan hiçbir yer tekrar gelmez; tur sonunda kaç yeri gördüğün yazar. Her turun sonunda puanın, o tur uzunluğundaki rekorun ve tekrar çalışman gereken yerler listelenir.
 
 **İller:** "İller" düğmesiyle 81 il plaka numaralarıyla haritaya gelir. Plakaya ya da ilin içine tıklayınca il boyanır ve adı görünür. "Haritada bul"da ilin sınırları içinde herhangi bir yere tıklamak doğru sayılır; yanlış ile tıklarsan hangi ile tıkladığın ve doğru ilin ne kadar uzakta olduğu gösterilir.
 

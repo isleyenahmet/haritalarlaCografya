@@ -2,7 +2,7 @@ import './style.css';
 import { Harita } from './harita.js';
 import { BulModu } from './bul.js';
 import { yanlisIdleri } from './yanlislar.js';
-import { DEPO_URL, TASLAK_MOD, KATMANLAR, IKONLAR } from './ayarlar.js';
+import { DEPO_URL, TASLAK_MOD, KATMANLAR, IKONLAR, BUL_SORU_SECENEKLERI, BUL_SORU_SAYISI } from './ayarlar.js';
 
 // data/ klasöründeki bütün .json dosyaları otomatik yüklenir.
 const veriDosyalari = import.meta.glob('../data/*.json', { eager: true, import: 'default' });
@@ -31,6 +31,44 @@ const IPUCLARI = {
 };
 
 let bulModu = null;
+
+// "Haritada bul" tur uzunluğu: 10, 20 ya da 'hepsi'. Tarayıcıda hatırlanır.
+const SORU_SAYISI_ANAHTARI = 'haritalarla-cografya:soru-sayisi';
+let soruSayisi = (() => {
+  try {
+    const v = localStorage.getItem(SORU_SAYISI_ANAHTARI);
+    if (v === 'hepsi') return 'hepsi';
+    if (BUL_SORU_SECENEKLERI.includes(Number(v))) return Number(v);
+  } catch {
+    /* yok say */
+  }
+  return BUL_SORU_SAYISI;
+})();
+
+function soruSecimleriniCiz() {
+  const secenekler = [...BUL_SORU_SECENEKLERI, 'hepsi'];
+  const havuzBoyu = gorunenOgeler().length;
+  $('soru-secimleri').replaceChildren(
+    ...secenekler.map((s) => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'secim';
+      d.textContent = s === 'hepsi' ? `Hepsi (${havuzBoyu})` : String(s);
+      d.setAttribute('aria-pressed', String(s === soruSayisi));
+      d.addEventListener('click', () => {
+        soruSayisi = s;
+        try {
+          localStorage.setItem(SORU_SAYISI_ANAHTARI, String(s));
+        } catch {
+          /* yok say */
+        }
+        soruSecimleriniCiz();
+        if (durum.mod === 'bul') bulModu.baslat();
+      });
+      return d;
+    })
+  );
+}
 let harita = null;
 
 const $ = (id) => document.getElementById(id);
@@ -162,6 +200,7 @@ function modSec(mod) {
   const bul = mod === 'bul';
   $('harita').querySelector('.pin-katmani').hidden = bul; // çalışma simgeleri
   $('eylemler').hidden = bul;
+  $('tur-uzunlugu').hidden = !bul;
   $('ipucu').textContent = IPUCLARI[mod];
   $('harita').classList.toggle('bul-modu', bul);
   if (bul) bulModu.baslat();
@@ -171,6 +210,7 @@ function modSec(mod) {
 
 function guncelle() {
   const gorunen = new Set(gorunenOgeler().map((o) => o.id));
+  soruSecimleriniCiz();
 
   for (const d of document.querySelectorAll('.kategori')) {
     d.setAttribute('aria-pressed', String(d.dataset.id === durum.kategori));
@@ -227,6 +267,7 @@ async function basla() {
     kategori: () => durum.kategori,
     katmanBilgisi,
     calismayaDon: () => modSec('calis'),
+    soruSayisi: () => soruSayisi,
     ilAdi: (kod) => tumOgeler.find((o) => o.katman === 'il' && ilKodu(o) === kod)?.ad ?? null,
     yanlisDegisti: () => {
       kategorileriCiz();

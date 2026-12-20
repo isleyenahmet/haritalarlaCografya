@@ -293,6 +293,26 @@ h1 {
 
 /* ---------- Haritada bul ---------- */
 
+.tur-uzunlugu { display: flex; align-items: center; gap: 10px; }
+.tur-uzunlugu-baslik { font-size: 15px; color: var(--metin-ikincil); }
+.secimler { display: flex; }
+.secim {
+  min-height: 44px;
+  min-width: 52px;
+  padding: 0 14px;
+  border: 1.5px solid var(--metin);
+  background: transparent;
+  color: var(--metin);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.secim + .secim { border-left: 0; }
+.secim:first-child { border-radius: 8px 0 0 8px; }
+.secim:last-child { border-radius: 0 8px 8px 0; }
+.secim:hover { background: rgba(43, 36, 24, 0.06); }
+.secim[aria-pressed='true'] { background: var(--metin); color: var(--simge-zemin); }
+
 .harita.bul-modu { cursor: crosshair; }
 .harita.bul-modu.surukleniyor { cursor: grabbing; }
 
@@ -395,6 +415,7 @@ h1 {
 .tur-sonu-skor b { font-size: 44px; color: var(--metin); }
 .tur-sonu-rekor { font-weight: 700; color: var(--vurgu); }
 .tur-sonu-baslik { margin-top: 10px !important; font-weight: 700; }
+.tur-sonu-ilerleme { margin-top: 6px !important; font-size: 15px; color: var(--metin-ikincil); }
 .tur-sonu-not { font-size: 14px; color: var(--metin-ikincil); }
 .tur-sonu-liste { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .tur-sonu-liste li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--golge); }
