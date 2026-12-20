@@ -31,6 +31,7 @@ const IPUCLARI = {
 };
 
 let bulModu = null;
+let harita = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -52,8 +53,12 @@ function gorunenOgeler() {
     const idler = yanlisIdleri();
     return tumOgeler.filter((o) => idler.has(o.id));
   }
-  return tumOgeler.filter((o) => durum.kategori === 'tumu' || o.katman === durum.kategori);
+  // "Tümü" noktasal katmanları kapsar; iller kendi düğmesinden çalışılır
+  if (durum.kategori === 'tumu') return tumOgeler.filter((o) => o.katman !== 'il');
+  return tumOgeler.filter((o) => o.katman === durum.kategori);
 }
+
+const ilKodu = (o) => 'TR-' + o.plaka;
 
 // ---------- Kategori düğmeleri ve lejant ----------
 
@@ -68,7 +73,7 @@ function kategorileriCiz() {
     ...secenekler.map((s) => {
       const sayi =
         s.id === 'tumu'
-          ? tumOgeler.length
+          ? tumOgeler.filter((o) => o.katman !== 'il').length
           : s.id === 'yanlis'
             ? yanlisSayisi
             : tumOgeler.filter((o) => o.katman === s.id).length;
@@ -107,15 +112,17 @@ function pinleriKur(harita) {
   for (const o of tumOgeler) {
     const k = katmanBilgisi[o.katman];
     const yer = document.createElement('div');
-    yer.className = 'pin-yeri';
+    yer.className = 'pin-yeri' + (o.katman === 'il' ? ' il' : '');
     yer.dataset.id = o.id;
 
     const dugme = document.createElement('button');
     dugme.type = 'button';
-    dugme.className = 'pin' + (o.dogrulandi ? '' : ' taslak');
+    dugme.className = 'pin' + (o.dogrulandi ? '' : ' taslak') + (o.katman === 'il' ? ' pin-il' : '');
     dugme.style.setProperty('--renk', k.renk);
-    dugme.append(ikon(o.katman));
-    dugme.addEventListener('click', () => {
+    if (o.katman === 'il') dugme.textContent = o.plaka; // illerde simge yerine plaka
+    else dugme.append(ikon(o.katman));
+    dugme.addEventListener('click', (e) => {
+      e.stopPropagation(); // haritanın kendi tıklama işleyicisine gitmesin
       if (durum.acik.has(o.id)) durum.acik.delete(o.id);
       else durum.acik.add(o.id);
       guncelle();
@@ -159,6 +166,7 @@ function modSec(mod) {
   $('harita').classList.toggle('bul-modu', bul);
   if (bul) bulModu.baslat();
   else bulModu.durdur();
+  guncelle(); // il vurgularını moda göre aç/kapat
 }
 
 function guncelle() {
@@ -173,6 +181,7 @@ function guncelle() {
     const k = katmanBilgisi[p.oge.katman];
     p.yer.hidden = !gorunen.has(id);
     p.etiket.hidden = !acik;
+    if (p.oge.katman === 'il') harita.ilVurgula(ilKodu(p.oge), acik && gorunen.has(id) && durum.mod === 'calis');
     p.yer.classList.toggle('acik', acik);
     p.dugme.setAttribute('aria-expanded', String(acik));
     p.dugme.setAttribute(
@@ -195,9 +204,22 @@ async function basla() {
 
   const yanit = await fetch(`${import.meta.env.BASE_URL}geo/turkiye.topo.json`);
   const topo = await yanit.json();
-  const harita = new Harita($('harita'), topo);
+  const h = new Harita($('harita'), topo);
 
+  harita = h;
   pinleriKur(harita);
+
+  // Çalışma modunda il sınırının içine tıklamak da o ili açar/kapatır
+  harita.tiklaninca((lonlat) => {
+    if (durum.mod !== 'calis') return;
+    const kod = harita.ilBul(lonlat);
+    if (!kod) return;
+    const o = gorunenOgeler().find((x) => x.katman === 'il' && ilKodu(x) === kod);
+    if (!o) return;
+    if (durum.acik.has(o.id)) durum.acik.delete(o.id);
+    else durum.acik.add(o.id);
+    guncelle();
+  });
   harita.degisince(() => konumlariGuncelle(harita));
 
   bulModu = new BulModu(harita, {
@@ -205,6 +227,7 @@ async function basla() {
     kategori: () => durum.kategori,
     katmanBilgisi,
     calismayaDon: () => modSec('calis'),
+    ilAdi: (kod) => tumOgeler.find((o) => o.katman === 'il' && ilKodu(o) === kod)?.ad ?? null,
     yanlisDegisti: () => {
       kategorileriCiz();
       guncelle();

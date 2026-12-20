@@ -127,8 +127,17 @@ export class BulModu {
 
     const o = this.sorular[this.sira];
     const k = this.s.katmanBilgisi[o.katman];
+    const il = o.katman === 'il';
+    const ilKod = il ? 'TR-' + o.plaka : null;
+    const tiklananIl = il ? this.harita.ilBul(lonlat) : null;
+    let km;
+    if (il) {
+      // İllerde: sınırın içine tıklamak tam puan, dışındaysa sınıra olan mesafe
+      km = tiklananIl === ilKod ? 0 : this.harita.ilMesafeKm(lonlat, ilKod, mesafeKm);
+    } else {
+      km = mesafeKm(lonlat, o.konum);
+    }
     const tolerans = o.tolerans_km ?? BUL_TOLERANS_KM[o.katman] ?? 20;
-    const km = mesafeKm(lonlat, o.konum);
     const puan = puanHesapla(km, tolerans);
     this.toplam += puan;
     this.cevaplar.push({ oge: o, km, puan });
@@ -136,8 +145,14 @@ export class BulModu {
 
     const dogruXY = this.harita.konum(o.konum);
 
+    // İllerde: doğru il ve (yanlışsa) tıklanan il boyanır
+    if (il) {
+      if (tiklananIl && tiklananIl !== ilKod) this.#ilBoya(tiklananIl, 'il-yanlis');
+      this.#ilBoya(ilKod, 'il-dogru');
+    }
+
     // Tıklanan nokta ile doğru yer arasına kesikli çizgi
-    if (puan < 100) {
+    if (puan < 100 && !il) {
       const cizgi = document.createElementNS(SVG_NS, 'line');
       cizgi.setAttribute('x1', xy[0]);
       cizgi.setAttribute('y1', xy[1]);
@@ -167,6 +182,11 @@ export class BulModu {
     if (puan === 100) {
       this.e.sonuc.textContent = 'Tam isabet! +100';
       this.e.sonuc.className = 'bul-sonuc iyi';
+    } else if (il) {
+      const ad = tiklananIl ? this.s.ilAdi(tiklananIl) : null;
+      this.e.sonuc.textContent =
+        (ad ? `Tıkladığın yer: ${ad}. ` : '') + `${o.ad} ${Math.round(km)} km ötede. +${puan}`;
+      this.e.sonuc.className = 'bul-sonuc' + (puan >= 50 ? ' orta' : ' kotu');
     } else {
       this.e.sonuc.textContent = `${Math.round(km)} km uzaktaydın. +${puan}`;
       this.e.sonuc.className = 'bul-sonuc' + (puan >= 50 ? ' orta' : ' kotu');
@@ -254,6 +274,15 @@ export class BulModu {
     kutu.replaceChildren(icerik);
     kutu.hidden = false;
     yeni.focus();
+  }
+
+  #ilBoya(kod, sinif) {
+    const d = this.harita.ilYolu(kod);
+    if (!d) return;
+    const yol = document.createElementNS(SVG_NS, 'path');
+    yol.setAttribute('d', d);
+    yol.setAttribute('class', sinif);
+    this.harita.cizimKatmani.prepend(yol);
   }
 
   #temizle() {

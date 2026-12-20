@@ -207,6 +207,22 @@ h1 {
 }
 .pin:hover { box-shadow: 0 0 0 4px rgba(31, 92, 122, 0.25); }
 .pin.taslak { border-style: dashed; }
+.pin-il {
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.pin-yeri.il .etiket { font-size: 13px; padding: 3px 8px; bottom: 19px; }
+.pin-yeri.il .etiket.alta { bottom: auto; top: 19px; }
+
+.il-vurgu { fill: rgba(31, 92, 122, 0.22); stroke: none; }
+.il-dogru { fill: rgba(77, 107, 31, 0.45); stroke: #3F5A17; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.il-yanlis { fill: rgba(138, 59, 18, 0.25); stroke: none; }
 
 .ikon { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 

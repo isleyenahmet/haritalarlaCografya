@@ -27,6 +27,8 @@ KPSS ve AGS'ye hazırlanan pek çok kişi coğrafyayı hâlâ kâğıda dilsiz h
 
 **Haritada bul modu:** "Tuz Gölü nerede?" gibi bir soru gelir, haritada yerini tıklarsın. Doğru yer ve kaç km uzakta olduğun gösterilir; ne kadar yakınsan o kadar puan. 10 soruluk turun sonunda puanın, rekorun ve tekrar çalışman gereken yerler listelenir.
 
+**İller:** "İller" düğmesiyle 81 il plaka numaralarıyla haritaya gelir. Plakaya ya da ilin içine tıklayınca il boyanır ve adı görünür. "Haritada bul"da ilin sınırları içinde herhangi bir yere tıklamak doğru sayılır; yanlış ile tıklarsan hangi ile tıkladığın ve doğru ilin ne kadar uzakta olduğu gösterilir.
+
 **Yanlışlarım:** "Haritada bul"da kaçırdığın yerler (70 puanın altı) otomatik olarak bu listeye girer; tekrar bulduğunda (90 puan ve üstü) listeden çıkar. Listeyi hem Çalış modunda haritada görebilir hem de sadece onlardan tur atabilirsin.
 
 Her iki modda da üstteki düğmelerle tek bir katman (sadece göller, sadece madenler…) seçebilir, fare tekerleğiyle yakınlaşıp sürükleyerek haritada gezebilirsin.
@@ -35,6 +37,7 @@ Her iki modda da üstteki düğmelerle tek bir katman (sadece göller, sadece ma
 
 | Katman | Simge | Örnekler |
 |---|---|---|
+| İller | plaka numarası | 81 il; sınırlarıyla birlikte |
 | Göller | dalga | Van Gölü, Tuz Gölü, Salda Gölü, Bafa Gölü… |
 | Dağlar | tepe | Ağrı Dağı, Erciyes Dağı, Kaçkar Dağı, Uludağ… |
 | Ovalar | yatay çizgiler | Çukurova, Konya Ovası, Bafra Ovası, Harran Ovası… |
@@ -73,7 +76,7 @@ npm run build     # dist/ klasörüne yalnızca onaylı öğelerle derler
 ```
 
 ```
-data/          Katman verileri (göller, dağlar, ovalar, madenler, enerji, platolar, geçitler, kıyı şekilleri)
+data/          Katman verileri (iller, göller, dağlar, ovalar, madenler, enerji, platolar, geçitler, kıyı şekilleri)
 public/geo/    Haritanın çizgileri (Türkiye, iller, komşu ülkeler, göller)
 scripts/       Harita dosyasını ham Natural Earth verisinden üreten betik
 src/           Sitenin kodu (ayarlar, harita, simgeler, stil)

@@ -42,7 +42,7 @@ Hâlâ YOK: login, sıralama tablosu, akarsular ve alan katmanları.
 
 ## İçerik verisi
 
-Her katman ayrı bir dosya: `data/daglar.json`, `data/goller.json`, `data/ovalar.json`, `data/madenler.json`, `data/enerji.json`, `data/platolar.json`, `data/gecitler.json`, `data/kiyi.json`. `data/` altındaki her `.json` dosyası `import.meta.glob` ile otomatik yüklenir; yeni katman = yeni JSON dosyası + `src/ayarlar.js`'te `KATMANLAR` ve `IKONLAR`'a birer satır. Her dosya bir dizi öğe içerir:
+Her katman ayrı bir dosya: `data/iller.json`, `data/daglar.json`, `data/goller.json`, `data/ovalar.json`, `data/madenler.json`, `data/enerji.json`, `data/platolar.json`, `data/gecitler.json`, `data/kiyi.json`. `data/` altındaki her `.json` dosyası `import.meta.glob` ile otomatik yüklenir; yeni katman = yeni JSON dosyası + `src/ayarlar.js`'te `KATMANLAR` ve `IKONLAR`'a birer satır. Her dosya bir dizi öğe içerir:
 
 ```json
 {
@@ -59,7 +59,7 @@ Her katman ayrı bir dosya: `data/daglar.json`, `data/goller.json`, `data/ovalar
 
 Kurallar:
 - `id`: Türkçe karaktersiz, küçük harf, tireli; benzersiz.
-- `katman`: `dag` | `gol` | `ova` | `maden` | `enerji` | `plato` | `gecit` | `kiyi`.
+- `katman`: `il` | `dag` | `gol` | `ova` | `maden` | `enerji` | `plato` | `gecit` | `kiyi`.
 - `tolerans_km` isteğe bağlı: "Haritada bul" modunda tam puan yarıçapı (büyük göller, dağ sıraları, geniş ovalar için).
 - `tur` isteğe bağlı (maden ve enerji katmanlarında maden/kaynak türü: demir, bor, linyit, hidroelektrik, jeotermal…). Maden ve enerji öğelerinin `ad` alanı türü parantez içinde taşır: "Divriği (demir)".
 - `konum`: `[boylam, enlem]`, WGS84 ondalık derece. Ova ve plato gibi alanlarda yaklaşık merkez.
@@ -75,6 +75,7 @@ Kurallar:
 - `src/ayarlar.js`: depo adresi (`DEPO_URL`), katman adları/renkleri/ikonları, taslak mod.
 - `src/harita.js`: `Harita` sınıfı. SVG'yi çizer; tekerlek ile yakınlaştırma (1x–6x), sürükleyerek kaydırma, +/−/sıfırla. Yakınlaştırma SVG `viewBox` değiştirerek yapılır; çizgiler `vector-effect: non-scaling-stroke`.
 - `src/main.js`: veriyi yükler, simgeleri (HTML `<button>`) haritanın üstüne yüzde konumla yerleştirir, filtre/sayaç/göster-gizle, mod geçişi (Çalış / Haritada bul).
+- İller (`katman: 'il'`): `data/iller.json` 81 kayıt; `plaka` alanı ("06") haritadaki il şekline `TR-<plaka>` koduyla bağlanır. `konum` ilin içinde kalan etiket noktası (Natural Earth il poligonunun en büyük parçasına polylabel ile hesaplandı). Ad/plaka/bölge 81 il listesiyle karşılaştırıldığı için `dogrulandi: true`. Simgede ikon yerine plaka yazar; açılınca il `harita.ilVurgula` ile boyanır; çalışma modunda il alanına tıklamak da açar/kapatır. "Tümü" kategorisi illeri kapsamaz. Bul modunda il için mesafe: tıklanan nokta ilin içindeyse 0, değilse il sınırı köşelerine en kısa mesafe (`harita.ilMesafeKm`); doğru il yeşil, tıklanan yanlış il kırmızımsı boyanır.
 - `src/yanlislar.js`: "Yanlışlarım" listesi (`localStorage`, `haritalarla-cografya:yanlislar`, id → kaçırma sayısı). Bul modunda puan < 70 listeye ekler, ≥ 90 çıkarır. `main.js`'te `yanlis` sanal kategorisi bu listeyi filtreler; düğmesi yalnızca listede yer varken görünür.
 - `src/bul.js`: "Haritada bul" modu. 10 soruluk tur (`BUL_SORU_SAYISI`), tıklanan noktayı `proj.invert` ile enlem-boylama çevirir, haversine ile km hesaplar. Puan: mesafe ≤ tolerans → 100, değilse `100·e^(-(km−tolerans)/100)`. Tolerans öğedeki `tolerans_km` ya da `BUL_TOLERANS_KM[katman]`. Doğru yeri ve kesikli çizgiyi gösterir; tur sonunda özet ve kategori başına rekor (`localStorage`, `haritalarla-cografya:rekor:<kategori>`).
 - `src/style.css`: Klasik Atlas görünümü (CSS değişkenleri).
@@ -84,7 +85,8 @@ Kurallar:
 ## Durum (2026-12-19)
 
 - MVP iskeleti hazır ve çalışıyor.
-- `data/` altındaki 181 öğe (35 göl, 25 dağ, 29 ova, 20 maden, 25 enerji, 13 plato, 10 geçit, 24 kıyı şekli) Claude'un hazırladığı TASLAK; hepsi `dogrulandi: false`. Konumlar yaklaşık; öğretmen kontrolü bekleniyor.
+- `data/iller.json`: 81 il (2026-12-20 eklendi, kullanıcı isteği).
+- `data/` altındaki diğer 181 öğe (35 göl, 25 dağ, 29 ova, 20 maden, 25 enerji, 13 plato, 10 geçit, 24 kıyı şekli) Claude'un hazırladığı TASLAK; hepsi `dogrulandi: false`. Konumlar yaklaşık; öğretmen kontrolü bekleniyor.
 - Site yayında, taslak modda (`deploy.yml`'de `VITE_TASLAK: '1'` açık). Öğretmen onayı tamamlanınca bu satır tekrar yoruma alınmalı.
 - Ziyaretçi istatistiği: Cloudflare Web Analytics (çerezsiz), beacon `index.html` sonunda, hostname `isleyenahmet.github.io`. Dipnotta bununla ilgili şeffaflık satırı var.
 - Logo: `public/logo.svg` / `public/favicon.svg` (şeffaf), `docs/logo-512.png`; paylaşım görseli `public/sosyal-onizleme.png`.
@@ -103,7 +105,7 @@ Referans tasarım (claude.ai tuvali, tasarım 1): https://claude.ai/artifact/QrG
   - Deniz `#BFD9E6`, Türkiye karası `#EBD9AE`, Türkiye sınırı `#7A6545`
   - Komşu ülkeler dolgu `#E9E4D6`, sınır `#B3AC9A`
   - Vurgu / ana düğme `#1F5C7A`
-  - Katman renkleri: göl `#1F5C7A`, dağ `#8A3B12`, ova `#4D6B1F`, maden `#5B4A8B`, enerji `#9A6A00`, plato `#4A5560`, geçit `#A3344F`, kıyı `#1E6F6F`
+  - Katman renkleri: il `#2B2418`, göl `#1F5C7A`, dağ `#8A3B12`, ova `#4D6B1F`, maden `#5B4A8B`, enerji `#9A6A00`, plato `#4A5560`, geçit `#A3344F`, kıyı `#1E6F6F`
 - Harita çerçevesi: 2px koyu kenar, hafif "kâğıt" gölgesi (`6px 6px 0 #D8CFB8`).
 - Simge: 32px beyaz (`#FFFDF7`) daire, katman renginde 2px kenar, içinde çizgi ikon (göl: iki dalga, dağ: tepe, ova: yatay çizgiler, maden: kristal, enerji: şimşek, plato: düz tepe, geçit: iki tepe arası, kıyı: çapa).
 - İsim etiketi: koyu kutu (`#2B2418`), açık metin, simgenin üstünde; haritanın kenarlarına yakın simgelerde etiket içeri doğru kayar.

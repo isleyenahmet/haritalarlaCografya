@@ -12,6 +12,7 @@ Yanlış yerde duran bir simge, yanlış yazılmış bir isim veya eksik bir yer
 ## Veri eklemek veya düzeltmek
 
 Veriler `data/` klasöründe, her katman için ayrı bir dosyada durur:
+- `data/iller.json` (81 il; sınırlar haritadan gelir, burada ad, plaka, bölge ve etiket noktası durur)
 - `data/goller.json`
 - `data/daglar.json`
 - `data/ovalar.json`
@@ -31,7 +32,7 @@ Her satır bir yerdir:
 |---|---|
 | `id` | Türkçe karaktersiz, küçük harf, tireli kısa ad. Her öğede farklı olmalı. |
 | `ad` | Haritada görünecek ad. |
-| `katman` | `gol`, `dag`, `ova`, `maden`, `enerji`, `plato`, `gecit` veya `kiyi`. |
+| `katman` | `il`, `gol`, `dag`, `ova`, `maden`, `enerji`, `plato`, `gecit` veya `kiyi`. |
 | `olusum` | İsteğe bağlı. Göl için: tektonik, karstik, volkanik set, heyelan set, alüvyal set, kıyı set… Dağ için: kıvrım, kırılma, volkanik. |
 | `tolerans_km` | İsteğe bağlı. "Haritada bul" modunda, tıklama doğru yere bu kadar km yakınsa tam puan verilir. Van Gölü veya uzun dağ sıraları gibi geniş yerler için büyütülür. Yazılmazsa katmanın varsayılanı (`src/ayarlar.js`) kullanılır. |
 | `tur` | Maden, enerji ve kıyı katmanlarında tür: demir, bor, linyit, hidroelektrik, jeotermal… ya da körfez, yarımada, burun, ada. |

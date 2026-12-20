@@ -1,7 +1,7 @@
 // Türkiye dilsiz haritasını SVG olarak çizer; yakınlaştırma ve kaydırmayı yönetir.
 // Simgeler (HTML düğmeleri) harita.js'in verdiği konumlara göre main.js tarafından yerleştirilir.
 
-import { geoConicConformal, geoPath } from 'd3-geo';
+import { geoConicConformal, geoContains, geoPath } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -24,6 +24,8 @@ export class Harita {
 
     const turkiye = feature(topo, topo.objects.turkiye);
     const ilSinirlari = mesh(topo, topo.objects.iller, (a, b) => a !== b);
+    // İl şekilleri: "TR-06" gibi kodla erişilir (illeri vurgulamak ve tıklananı bulmak için)
+    this.iller = new Map(feature(topo, topo.objects.iller).features.map((f) => [f.properties.kod, f]));
     const ulkeler = feature(topo, topo.objects.ulkeler);
     const goller = feature(topo, topo.objects.goller);
 
@@ -42,6 +44,7 @@ export class Harita {
     proj.clipExtent([[-60, -60], [this.W + 60, this.H + 60]]);
     this.proj = proj;
     const yol = geoPath(proj);
+    this.yol = yol;
 
     // Görünüm: k = yakınlık, (vx, vy) = görünen alanın sol üst köşesi
     this.k = 1;
@@ -67,6 +70,10 @@ export class Harita {
       ekle(f, { class: 'komsu', ...ince });
     }
     ekle(turkiye, { class: 'kara' });
+    // Çalışma modunda açılan illerin dolgusu
+    this.vurguKatmani = svgOge('g', { class: 'vurgu-katmani' });
+    svg.append(this.vurguKatmani);
+    this.vurgular = new Map();
     ekle(ilSinirlari, { class: 'il-siniri', ...ince });
     for (const f of goller.features) {
       ekle(f, { class: 'gol-alani', ...ince });
@@ -105,6 +112,41 @@ export class Harita {
     const ust = ((y - this.vy) / gh) * 100;
     const gorunur = sol > -2 && sol < 102 && ust > -2 && ust < 102;
     return { sol, ust, gorunur };
+  }
+
+  /** Tıklanan [boylam, enlem] hangi ilin içinde? "TR-06" gibi kod ya da null. */
+  ilBul(lonlat) {
+    for (const [kod, f] of this.iller) if (geoContains(f, lonlat)) return kod;
+    return null;
+  }
+
+  /** İlin SVG yolu (vurgulamak için) */
+  ilYolu(kod) {
+    const f = this.iller.get(kod);
+    return f ? this.yol(f) : null;
+  }
+
+  /** Noktadan ilin sınırına en kısa mesafe (km, yaklaşık) */
+  ilMesafeKm(lonlat, kod, mesafeFn) {
+    const f = this.iller.get(kod);
+    if (!f) return Infinity;
+    const halkalar = f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat();
+    let enAz = Infinity;
+    for (const halka of halkalar) for (const nokta of halka) enAz = Math.min(enAz, mesafeFn(lonlat, nokta));
+    return enAz;
+  }
+
+  /** Çalışma modunda bir ili renkli göster / gizle */
+  ilVurgula(kod, acik) {
+    const var_ = this.vurgular.get(kod);
+    if (acik && !var_) {
+      const yol = svgOge('path', { d: this.ilYolu(kod), class: 'il-vurgu' });
+      this.vurguKatmani.append(yol);
+      this.vurgular.set(kod, yol);
+    } else if (!acik && var_) {
+      var_.remove();
+      this.vurgular.delete(kod);
+    }
   }
 
   /** Harita koordinatı [x, y] → [boylam, enlem] */
